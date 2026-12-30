@@ -1,6 +1,6 @@
 /* Laat de app meteen openen, ook zonder internet. De app komt uit de opslag; een nieuwe versie wordt op de
    achtergrond opgehaald en is er de volgende keer. V en FOTO worden ingevuld door versie.mjs. */
-const V = 'a61c646cba', NAAM = 'borrl-app-' + V, FOTO = 'borrl-fotos-cfc8bbf60f';
+const V = 'a857bd7483', NAAM = 'borrl-app-' + V, FOTO = 'borrl-fotos-cfc8bbf60f';
 const BASIS = ['./', ...['start.js', 'fotos/bronnen.js', 'fotos/maten.js', 'assortiment.js', 'config.js', 'kaart.js', 'app.js'].map(f => f + '?v=' + V), 'qr.svg', 'app.webmanifest', 'icoon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('borrl-') && x != NAAM && x != FOTO).map(x => caches.delete(x)))).then(() => self.clients.claim())));

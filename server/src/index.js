@@ -291,10 +291,10 @@ const mijn = {
     const [d, m, f] = await env.DB.batch([
       env.DB.prepare(`${W} SELECT a.code,e.c,e.n,e.ic,max(e.abv) abv,count(*) k,sum(e.user=?1) ik FROM a JOIN members m ON m.code=a.code JOIN entries e ON e.user=m.user AND e.t>=a.day AND e.t<=min(a.z,ifnull(m.gone,a.z))
         WHERE e.gone=0 GROUP BY a.code,e.c,e.n,e.ic ORDER BY k DESC LIMIT 2000`).bind(me.id, nu - DAG),
-      env.DB.prepare(`${W} SELECT a.code,u.id,u.nick FROM a JOIN members m ON m.code=a.code JOIN users u ON u.id=m.user ORDER BY m.joined LIMIT 2000`).bind(me.id, nu - DAG),
+      env.DB.prepare(`${W} SELECT a.code,u.id,u.nick,u.kl,u.foto f FROM a JOIN members m ON m.code=a.code JOIN users u ON u.id=m.user ORDER BY m.joined LIMIT 2000`).bind(me.id, nu - DAG),
       env.DB.prepare('SELECT dag,id FROM fotos WHERE user=? AND dag IS NOT NULL').bind(me.id)]);
     const S = {}, van = c => S[c] ??= { d: [], m: [] };
-    for (const x of m.results) van(x.code).m.push([x.id, x.nick]);
+    for (const x of m.results) van(x.code).m.push([x.id, x.nick, x.kl, x.f]);
     for (const x of d.results) van(x.code).d.push([x.c, x.n, x.ic, x.abv, x.k, x.ik]);
     return { S, D: Object.fromEntries(f.results.map(x => [x.dag, x.id])) };
   },
