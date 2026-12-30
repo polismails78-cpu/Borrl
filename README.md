@@ -1,0 +1,28 @@
+# Borrl
+
+App om drankjes bij te houden, alleen of samen met vrienden. 18+.
+
+- `docs/` is de app. GitHub Pages toont deze map.
+- `server/` is de server: een Cloudflare Worker met een D1-database.
+- `live.mjs` zet de server online en vult het adres in de app in.
+
+## Lokaal draaien
+
+    cd server
+    wrangler d1 migrations apply borrl --local
+    wrangler dev --port 8787
+    node test/api.mjs
+
+Maak eerst `server/.dev.vars` met `PEPPER="<minstens 32 willekeurige tekens>"`. Serveer `docs/` op `http://localhost:8123`.
+
+## Online zetten
+
+    wrangler login
+    node live.mjs
+    node live.mjs <github-naam> <account-id>
+
+Zet daarna de code op GitHub in een repository met de naam `borrl` en kies bij Settings, Pages: branch `main`, map `/docs`.
+
+Verander het geheim `PEPPER` op Cloudflare nooit: dan werken alle wachtwoorden en herstelcodes niet meer.
+
+De bronnen en licenties van de foto's staan in `docs/fotos/bronnen.js`.

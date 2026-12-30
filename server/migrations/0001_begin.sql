@@ -1,0 +1,20 @@
+CREATE TABLE users(
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, nick TEXT NOT NULL, kl INTEGER NOT NULL DEFAULT 0,
+  salt TEXT NOT NULL, hash TEXT NOT NULL, code TEXT NOT NULL, made INTEGER NOT NULL,
+  rev INTEGER NOT NULL DEFAULT 0, prefs TEXT, prefs_rev INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE sessions(hash TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL);
+CREATE INDEX sessions_user ON sessions(user);
+CREATE TABLE entries(
+  user TEXT NOT NULL, id TEXT NOT NULL, c TEXT NOT NULL, n TEXT NOT NULL, ic TEXT NOT NULL,
+  ml REAL NOT NULL, abv REAL NOT NULL, p REAL NOT NULL, t INTEGER NOT NULL, u INTEGER NOT NULL,
+  gone INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL, PRIMARY KEY(user,id)) WITHOUT ROWID;
+CREATE INDEX entries_rev ON entries(user,rev);
+CREATE INDEX entries_t ON entries(user,t);
+-- st: w = wacht, j = vrienden, n = geweigerd, x = geweigerd en door de aanvrager weggehaald
+CREATE TABLE friends(a TEXT NOT NULL, b TEXT NOT NULL, st TEXT NOT NULL, made INTEGER NOT NULL, PRIMARY KEY(a,b)) WITHOUT ROWID;
+CREATE INDEX friends_b ON friends(b);
+CREATE TABLE nights(code TEXT PRIMARY KEY, name TEXT NOT NULL, host TEXT NOT NULL, day INTEGER NOT NULL, made INTEGER NOT NULL, ended INTEGER);
+CREATE INDEX nights_host ON nights(host);
+CREATE TABLE members(code TEXT NOT NULL, user TEXT NOT NULL, joined INTEGER NOT NULL, gone INTEGER, PRIMARY KEY(code,user)) WITHOUT ROWID;
+CREATE INDEX members_user ON members(user,joined);
+CREATE TABLE limits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);

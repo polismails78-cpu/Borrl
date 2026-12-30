@@ -1,0 +1,17 @@
+name = "borrl-api"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# het adres van de app op GitHub Pages, zonder pad; meerdere adressen met een komma ertussen
+ORIGINS = "https://polismails78-cpu.github.io"
+
+[triggers]
+crons = ["17 5 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "borrl"
+database_id = "907325f8-b720-4028-ac56-4cd5fb0ad17e"

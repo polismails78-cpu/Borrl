@@ -1,0 +1,257 @@
+/* Borrl server: accounts, vrienden, avonden en opslag (Cloudflare Worker met D1).
+   Het wachtwoord zelf komt hier nooit binnen. De app rekent het eerst om (PBKDF2, 600.000 rondes);
+   de server bewaart daar een HMAC van met een eigen zout per account en het geheim PEPPER. */
+const DAG = 864e5, MIN = 6e4, SESSIE = 90 * DAG;
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+async function mac(env, s) {
+  if (!env.PEPPER || env.PEPPER.length < 32) throw new Error('PEPPER ontbreekt');
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.PEPPER), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, enc.encode(s)));
+}
+const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1)); return d === 0 };
+const pick = (abc, n) => { let s = ''; while (s.length < n) for (const x of crypto.getRandomValues(new Uint8Array(n * 2))) if (x < 256 - 256 % abc.length && s.length < n) s += abc[x % abc.length]; return s };
+
+class Fout extends Error { constructor(status, msg) { super(msg); this.status = status } }
+const nee = (status, msg) => { throw new Fout(status, msg) };
+
+/* ---------- invoer controleren ---------- */
+const naam = v => { v = String(v ?? '').trim().toLowerCase(); return /^[a-z0-9_.]{3,20}$/.test(v) ? v : nee(400, 'Een gebruikersnaam heeft 3 tot 20 letters, cijfers, punten of streepjes (_)') };
+const sleutel = v => typeof v == 'string' && /^[0-9a-f]{64}$/.test(v) ? v : nee(400, 'Ongeldig wachtwoord');
+const tekst = (v, max, leeg) => { v = String(v ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim(); return [...v].slice(0, max).join('') || leeg };
+const getal = (v, min, max) => Number.isFinite(+v) ? Math.min(max, Math.max(min, +v)) : min;
+const schoon = c => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+/* ---------- limieten ---------- */
+async function limiet(env, k, max, duur, msg = 'Te veel pogingen. Probeer het later opnieuw.') {
+  const nu = Date.now();
+  const r = await env.DB.prepare(`INSERT INTO limits(k,n,until) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET
+    n=CASE WHEN until<?3 THEN 1 ELSE n+1 END, until=CASE WHEN until<?3 THEN ?2 ELSE until END RETURNING n`).bind(k, nu + duur, nu).first();
+  if (r.n > max) nee(429, msg);
+}
+async function wie(env, req) { // herleid een IP-adres niet: alleen een code ervan bewaren, IPv6 per netwerk
+  const ip = req.headers.get('CF-Connecting-IP') || 'lokaal';
+  return (await mac(env, 'ip:' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip))).slice(0, 24);
+}
+
+/* ---------- accounts ---------- */
+const ik = u => ({ id: u.id, user: u.name, nick: u.nick, kl: u.kl });
+async function sessie(env, user) {
+  const tok = rand(32);
+  await env.DB.prepare('INSERT INTO sessions(hash,user,exp) VALUES(?,?,?)').bind(await sha(tok), user, Date.now() + SESSIE).run();
+  return tok;
+}
+async function herstel(env) { const c = pick('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 16); return { toon: c.match(/.{4}/g).join('-'), hash: await mac(env, 'code:' + c) } }
+const klopt = async (env, u, key) => same(await mac(env, (u?.salt || 'geen') + ':' + key), u?.hash || '0'.repeat(64)) && !!u;
+
+const open = {
+  async 'POST /register'(env, b, req) {
+    const name = naam(b.user), key = sleutel(b.key);
+    if (b.oud !== true) nee(400, 'Borrl is voor 18 jaar en ouder');
+    await limiet(env, 'r:' + await wie(env, req), 20, 60 * MIN);
+    const id = rand(9), salt = rand(16), c = await herstel(env);
+    const r = await env.DB.prepare('INSERT INTO users(id,name,nick,kl,salt,hash,code,made) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(name) DO NOTHING')
+      .bind(id, name, tekst(b.user, 20, name), Math.floor(Math.random() * 7), salt, await mac(env, salt + ':' + key), c.hash, Date.now()).run();
+    if (!r.meta.changes) nee(409, 'Deze gebruikersnaam is al bezet');
+    const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(id).first();
+    return { tok: await sessie(env, id), me: ik(u), code: c.toon };
+  },
+  async 'POST /login'(env, b, req) {
+    const name = naam(b.user), key = sleutel(b.key), ip = await wie(env, req), k = 'l:' + ip + ':' + name;
+    await limiet(env, 'l:' + ip, 60, 15 * MIN); await limiet(env, k, 8, 15 * MIN); await limiet(env, 'lu:' + name, 60, 15 * MIN);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE name=?').bind(name).first();
+    if (!await klopt(env, u, key)) nee(401, 'Gebruikersnaam of wachtwoord klopt niet');
+    await env.DB.prepare('DELETE FROM limits WHERE k=?').bind(k).run();
+    return { tok: await sessie(env, u.id), me: ik(u) };
+  },
+  async 'POST /reset'(env, b, req) {
+    const name = naam(b.user), key = sleutel(b.key);
+    await limiet(env, 'h:' + await wie(env, req), 10, 60 * MIN); await limiet(env, 'hu:' + name, 20, 60 * MIN);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE name=?').bind(name).first();
+    if (!same(await mac(env, 'code:' + schoon(b.code)), u?.code || '0'.repeat(64))) nee(401, 'Gebruikersnaam of herstelcode klopt niet');
+    const salt = rand(16), c = await herstel(env);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET salt=?,hash=?,code=? WHERE id=?').bind(salt, await mac(env, salt + ':' + key), c.hash, u.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user=?').bind(u.id)]);
+    return { tok: await sessie(env, u.id), me: ik(u), code: c.toon };
+  },
+};
+
+/* ---------- avonden ---------- */
+const VELD = 'c,n,ic,ml,abv,t';
+async function mensen(env, n) {
+  const einde = Math.min(n.day + DAG, n.ended || Infinity);
+  const [m, e] = await env.DB.batch([
+    env.DB.prepare('SELECT u.id,u.nick,u.kl,m.gone FROM members m JOIN users u ON u.id=m.user WHERE m.code=? ORDER BY m.joined LIMIT 100').bind(n.code),
+    env.DB.prepare(`SELECT e.user,${VELD.split(',').map(x => 'e.' + x)} FROM members m JOIN entries e ON e.user=m.user AND e.t>=?2 AND e.t<=min(?3,ifnull(m.gone,?3))
+      WHERE m.code=?1 AND e.gone=0 ORDER BY e.t LIMIT 3000`).bind(n.code, n.day, einde)]);
+  const P = m.results.map(x => ({ id: x.id, nick: x.nick, kl: x.kl, weg: !!x.gone, l: [] })), o = Object.fromEntries(P.map(p => [p.id, p]));
+  for (const x of e.results) o[x.user]?.l.push([x.c, x.n, x.ic, x.ml, x.abv, x.t]);
+  return P;
+}
+const toon = n => ({ code: n.code, name: n.name, host: n.host, day: n.day, t: n.made, end: !!n.ended || n.day + DAG < Date.now(), k: n.k });
+const loopt = n => n && !n.ended && n.day + DAG > Date.now();
+const vriend = (env, a, b) => env.DB.prepare("SELECT 1 FROM friends WHERE st='j' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(a, b).first();
+const verlaat = (env, me) => env.DB.prepare(`UPDATE members SET gone=?1 WHERE user=?2 AND gone IS NULL AND code IN
+  (SELECT code FROM nights WHERE ended IS NULL AND day>?3)`).bind(Date.now(), me, Date.now() - DAG);
+
+const mijn = {
+  async 'POST /logout'(env, me, b, req, h) { await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(h).run(); return {} },
+  async 'POST /password'(env, me, b, req, h) {
+    await limiet(env, 'p:' + me.id, 8, 15 * MIN);
+    if (!await klopt(env, me, sleutel(b.old))) nee(403, 'Je huidige wachtwoord klopt niet');
+    const salt = rand(16), c = await herstel(env);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET salt=?,hash=?,code=? WHERE id=?').bind(salt, await mac(env, salt + ':' + sleutel(b.key)), c.hash, me.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user=? AND hash<>?').bind(me.id, h)]);
+    return { code: c.toon };
+  },
+  async 'POST /delete'(env, me, b) {
+    await limiet(env, 'p:' + me.id, 8, 15 * MIN);
+    if (!await klopt(env, me, sleutel(b.key))) nee(403, 'Je wachtwoord klopt niet');
+    const q = s => env.DB.prepare(s).bind(me.id);
+    await env.DB.batch([q('DELETE FROM entries WHERE user=?'), q('DELETE FROM friends WHERE a=?1 OR b=?1'),
+      env.DB.prepare('UPDATE nights SET ended=? WHERE host=? AND ended IS NULL').bind(Date.now(), me.id),
+      q('DELETE FROM members WHERE user=?'), q('DELETE FROM sessions WHERE user=?'), q('DELETE FROM users WHERE id=?')]);
+    return {};
+  },
+  async 'POST /profile'(env, me, b) {
+    const nick = tekst(b.nick, 20, me.name), kl = Math.floor(getal(b.kl, 0, 7));
+    await env.DB.prepare('UPDATE users SET nick=?,kl=? WHERE id=?').bind(nick, kl, me.id).run();
+    return { me: { ...ik(me), nick, kl } };
+  },
+
+  /* logboek: stuur wat veranderd is, krijg terug wat andere toestellen veranderden */
+  async 'POST /sync'(env, me, b) {
+    const nu = Date.now(), since = Math.floor(getal(b.since, 0, 1e15)), up = Array.isArray(b.up) ? b.up.slice(0, 300) : [];
+    const rij = up.filter(e => typeof e?.id == 'string' && /^[\w-]{1,40}$/.test(e.id)).map(e => ({
+      id: e.id, c: tekst(e.c, 40, 'x'), n: tekst(e.n, 60, 'Drankje'), ic: typeof e.ic == 'string' && /^[a-z0-9]{1,12}$/.test(e.ic) ? e.ic : 'mix', ml: getal(e.ml, 0, 5000), abv: getal(e.abv, 0, 100),
+      p: getal(e.p, 0, 1e4), t: Math.floor(getal(e.t, 0, nu + DAG)), u: Math.floor(getal(e.u, 0, nu + 5 * MIN)), gone: e.gone ? 1 : 0 }));
+    let prefs = b.prefs && typeof b.prefs == 'object' ? JSON.stringify(b.prefs) : null;
+    if (prefs?.length > 6e4) nee(413, 'Te veel eigen drankjes of spelers');
+    if (rij.length) {
+      const k = await env.DB.prepare('SELECT count(*) k FROM entries WHERE user=?').bind(me.id).first();
+      if (k.k > 3e4) nee(413, 'Je logboek zit vol');
+    }
+    const q = [];
+    if (rij.length || prefs) q.push(env.DB.prepare('UPDATE users SET rev=rev+1 WHERE id=?').bind(me.id));
+    if (prefs) q.push(env.DB.prepare('UPDATE users SET prefs=?,prefs_rev=rev WHERE id=?').bind(prefs, me.id));
+    const J = x => `json_extract(value,'$.${x}')`, K = 'id,c,n,ic,ml,abv,p,t,u,gone'.split(',');
+    if (rij.length) q.push(env.DB.prepare(`INSERT INTO entries(user,${K},rev) SELECT ?1,${K.map(J)},(SELECT rev FROM users WHERE id=?1) FROM json_each(?2) WHERE true
+      ON CONFLICT(user,id) DO UPDATE SET ${K.slice(1).map(k => `${k}=excluded.${k}`)},rev=excluded.rev WHERE excluded.u>=entries.u AND entries.gone=0`).bind(me.id, JSON.stringify(rij)));
+    q.push(env.DB.prepare('SELECT rev,prefs,prefs_rev FROM users WHERE id=?').bind(me.id),
+      env.DB.prepare(`SELECT ${K},rev FROM entries WHERE user=? AND rev>? ORDER BY rev LIMIT 3000`).bind(me.id, since));
+    const r = await env.DB.batch(q), l = r.at(-1).results, u = r.at(-2).results[0], meer = l.length == 3000;
+    return { rev: meer ? l.at(-1).rev - 1 : u.rev, meer, entries: l.map(({ rev, ...e }) => e), prefs: u.prefs && u.prefs_rev > since ? JSON.parse(u.prefs) : null };
+  },
+
+  /* vrienden en avonden in één keer */
+  async 'GET /state'(env, me) {
+    const nu = Date.now(), [f, n, o] = await env.DB.batch([
+      env.DB.prepare(`SELECT f.a,f.st,u.id,u.name,u.nick,u.kl FROM friends f JOIN users u ON u.id=CASE WHEN f.a=?1 THEN f.b ELSE f.a END WHERE f.a=?1 OR f.b=?1 ORDER BY u.nick COLLATE NOCASE LIMIT 1000`).bind(me.id),
+      env.DB.prepare('SELECT n.*,m.gone g FROM members m JOIN nights n ON n.code=m.code WHERE m.user=? ORDER BY n.made DESC LIMIT 60').bind(me.id),
+      env.DB.prepare(`SELECT n.*,(SELECT count(*) FROM members WHERE code=n.code AND gone IS NULL) k FROM nights n
+        WHERE n.ended IS NULL AND n.day>?2 AND n.host IN (SELECT b FROM friends WHERE a=?1 AND st='j' UNION SELECT a FROM friends WHERE b=?1 AND st='j') ORDER BY n.made DESC LIMIT 50`).bind(me.id, nu - DAG)]);
+    const F = { ja: [], van: [], naar: [] };
+    for (const x of f.results) if (x.st == 'j') F.ja.push(ik(x)); else if (x.a == me.id) { if (x.st != 'x') F.naar.push(ik(x)) } else if (x.st == 'w') F.van.push(ik(x));
+    const a = n.results.find(x => !x.g && loopt(x));
+    return { me: ik(me), F, nu: a?.code || null, nights: n.results.map(toon), open: o.results.filter(x => x.code != a?.code).map(toon), P: a ? await mensen(env, a) : [] };
+  },
+  async 'POST /friend'(env, me, b) {
+    await limiet(env, 'f:' + me.id, 40, 60 * MIN);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE name=?').bind(naam(String(b.user ?? '').replace(/^@/, ''))).first();
+    if (!u) nee(404, 'Er is niemand met deze gebruikersnaam');
+    if (u.id == me.id) nee(400, 'Dit is je eigen gebruikersnaam');
+    const terug = await env.DB.prepare('UPDATE friends SET st=\'j\' WHERE a=? AND b=?').bind(u.id, me.id).run();
+    if (terug.meta.changes) return { vriend: true, nick: u.nick };
+    await env.DB.prepare(`INSERT INTO friends(a,b,st,made) VALUES(?,?,'w',?) ON CONFLICT(a,b) DO UPDATE SET st=CASE st WHEN 'x' THEN 'n' ELSE st END`).bind(me.id, u.id, Date.now()).run();
+    return { vriend: !!await vriend(env, me.id, u.id), nick: u.nick };
+  },
+  async 'POST /friend/yes'(env, me, b) {
+    const r = await env.DB.prepare("UPDATE friends SET st='j' WHERE a=? AND b=? AND st='w'").bind(String(b.id), me.id).run();
+    if (!r.meta.changes) nee(404, 'Dit verzoek bestaat niet meer'); return {};
+  },
+  async 'POST /friend/no'(env, me, b) { // verzoek weigeren, eigen verzoek intrekken of vriend verwijderen
+    const x = String(b.id);
+    await env.DB.batch([
+      env.DB.prepare("UPDATE friends SET st='n' WHERE a=? AND b=? AND st='w'").bind(x, me.id),
+      env.DB.prepare("UPDATE friends SET st='x' WHERE a=? AND b=? AND st='n'").bind(me.id, x),
+      env.DB.prepare("DELETE FROM friends WHERE a=? AND b=? AND st='w'").bind(me.id, x),
+      env.DB.prepare("DELETE FROM friends WHERE st='j' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(me.id, x)]);
+    return {};
+  },
+  async 'POST /night'(env, me, b) {
+    await limiet(env, 'n:' + me.id, 20, DAG);
+    const day = Math.floor(getal(b.day, 0, 1e15)), nu = Date.now();
+    if (day > nu + 2 * 60 * MIN || day < nu - DAG) nee(400, 'De klok van je toestel klopt niet');
+    const code = pick('ABCDEFGHJKLMNPRSTUVWXYZ', 6);
+    await env.DB.batch([verlaat(env, me.id),
+      env.DB.prepare('INSERT INTO nights(code,name,host,day,made) VALUES(?,?,?,?,?)').bind(code, tekst(b.name, 30, 'Onze avond'), me.id, day, nu),
+      env.DB.prepare('INSERT INTO members(code,user,joined) VALUES(?,?,?)').bind(code, me.id, nu)]);
+    return { code };
+  },
+  async 'POST /night/find'(env, me, b) { // eerst laten zien welke avond het is
+    await limiet(env, 'j:' + me.id, 30, 15 * MIN);
+    const n = await env.DB.prepare('SELECT * FROM nights WHERE code=?').bind(schoon(b.code)).first();
+    if (!loopt(n)) nee(404, 'Er is geen lopende avond met deze code');
+    return { n: toon(n) };
+  },
+  async 'POST /night/join'(env, me, b) {
+    await limiet(env, 'j:' + me.id, 30, 15 * MIN);
+    const code = schoon(b.code), n = await env.DB.prepare('SELECT n.*,(SELECT count(*) FROM members WHERE code=n.code) k FROM nights n WHERE code=?').bind(code).first();
+    if (!loopt(n)) nee(404, 'Deze avond is al afgelopen');
+    if (n.k >= 100) nee(409, 'Deze avond zit vol');
+    await env.DB.batch([verlaat(env, me.id),
+      env.DB.prepare('INSERT INTO members(code,user,joined) VALUES(?,?,?) ON CONFLICT(code,user) DO UPDATE SET gone=NULL').bind(code, me.id, Date.now())]);
+    return {};
+  },
+  async 'POST /night/leave'(env, me) { await verlaat(env, me.id).run(); return {} },
+  async 'POST /night/end'(env, me, b) {
+    const r = await env.DB.prepare('UPDATE nights SET ended=? WHERE code=? AND host=? AND ended IS NULL').bind(Date.now(), schoon(b.code), me.id).run();
+    if (!r.meta.changes) nee(403, 'Alleen wie de avond startte kan hem beëindigen'); return {};
+  },
+  async 'POST /night/see'(env, me, b) { // een eerdere avond terugkijken
+    const n = await env.DB.prepare('SELECT n.* FROM nights n JOIN members m ON m.code=n.code AND m.user=? WHERE n.code=?').bind(me.id, schoon(b.code)).first();
+    if (!n) nee(404, 'Deze avond is niet gevonden');
+    return { n: toon(n), P: await mensen(env, n) };
+  },
+};
+
+async function lees(req) {
+  if (req.method != 'POST') return {};
+  if (+req.headers.get('Content-Length') > 5e5) nee(413, 'Te groot');
+  const s = await req.text(); if (s.length > 5e5) nee(413, 'Te groot');
+  try { const b = JSON.parse(s || '{}'); return b && typeof b == 'object' && !Array.isArray(b) ? b : {} } catch { nee(400, 'Ongeldige aanvraag') }
+}
+
+export default {
+  async fetch(req, env) {
+    const o = req.headers.get('Origin'), ok = o && env.ORIGINS.split(',').map(x => x.trim()).includes(o);
+    const H = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin', ...(ok ? { 'Access-Control-Allow-Origin': o } : {}) };
+    if (req.method == 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
+    const uit = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: H });
+    try {
+      if (o && !ok) nee(403, 'Niet toegestaan');
+      const r = req.method + ' ' + new URL(req.url).pathname;
+      if (r == 'GET /') return uit({ borrl: 'ok' });
+      if (Object.hasOwn(open, r)) return uit(await open[r](env, await lees(req), req));
+      if (!Object.hasOwn(mijn, r)) nee(404, 'Bestaat niet');
+      const tok = (req.headers.get('Authorization') || '').match(/^Bearer ([0-9a-f]{64})$/)?.[1];
+      if (!tok) nee(401, 'Log opnieuw in');
+      const h = await sha(tok), nu = Date.now();
+      const me = await env.DB.prepare('SELECT u.*,s.exp FROM sessions s JOIN users u ON u.id=s.user WHERE s.hash=? AND s.exp>?').bind(h, nu).first();
+      if (!me) nee(401, 'Log opnieuw in');
+      if (me.exp < nu + SESSIE - 7 * DAG) await env.DB.prepare('UPDATE sessions SET exp=? WHERE hash=?').bind(nu + SESSIE, h).run();
+      return uit(await mijn[r](env, me, await lees(req), req, h));
+    } catch (e) {
+      if (e instanceof Fout) return uit({ fout: e.message }, e.status);
+      console.error(e); return uit({ fout: 'Er ging iets mis op de server' }, 500);
+    }
+  },
+  async scheduled(ev, env) { // dagelijks opruimen
+    const nu = Date.now();
+    await env.DB.batch([env.DB.prepare('DELETE FROM limits WHERE until<?').bind(nu), env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(nu)]);
+  },
+};

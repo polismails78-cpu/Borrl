@@ -1,0 +1,69 @@
+// Test de server lokaal: start eerst `wrangler dev`, daarna `node test/api.mjs`
+import { pbkdf2Sync, randomBytes } from 'node:crypto';
+const API = process.env.API || 'http://localhost:8787', O = 'http://localhost:8123';
+let goed = 0, fout = 0; const ok = (n, x, extra = '') => { x ? goed++ : (fout++, console.log('FOUT', n, extra)) };
+let ip = 1; const nieuwIp = () => ip = Math.floor(Math.random() * 1e9);
+const R = async (p, b, tok, h = {}) => { const r = await fetch(API + p, { method: b === undefined ? 'GET' : 'POST', headers: { Origin: O, ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...h }, body: b === undefined ? undefined : typeof b == 'string' ? b : JSON.stringify(b) }); const t = await r.text(); let j; try { j = JSON.parse(t) } catch { j = { ruw: t } } return { s: r.status, h: r.headers, ...j } };
+const key = (u, w) => pbkdf2Sync(w, 'borrl|' + u, 1000, 32, 'sha256').toString('hex'); // de server ziet alleen 64 hextekens
+const x = randomBytes(3).toString('hex'), A = 'anna_' + x, B = 'bram_' + x, C = 'cas_' + x, nu = Date.now(), dag = nu - 36e5;
+const reg = u => R('/register', { user: u, key: key(u, 'geheim123'), oud: true });
+const a = await reg(A), b = await reg(B), c = await reg(C);
+ok('registreren', a.tok && a.me.user == A && /^\w{4}(-\w{4}){3}$/.test(a.code), JSON.stringify(a));
+ok('geen hash in antwoord', !/hash|salt/.test(JSON.stringify(a)));
+ok('dubbele naam', (await reg(A.toUpperCase())).s == 409);
+ok('18+', (await R('/register', { user: 'jong' + x, key: key('q', 'q') })).s == 400);
+ok('rare naam', (await R('/register', { user: "a'; DROP", key: key('q', 'q'), oud: true })).s == 400);
+ok('inloggen', (await R('/login', { user: A, key: key(A, 'geheim123') })).tok);
+ok('fout wachtwoord', (await R('/login', { user: A, key: key(A, 'fout') })).s == 401);
+ok('onbekende naam zelfde melding', (await R('/login', { user: 'niemand' + x, key: key(A, 'fout') })).fout == (await R('/login', { user: A, key: key(A, 'fout') })).fout);
+ok('zonder token', (await R('/state')).s == 401); ok('nep token', (await R('/state', undefined, 'a'.repeat(64))).s == 401);
+ok('andere website', (await R('/state', undefined, a.tok, { Origin: 'https://kwaad.example' })).s == 403);
+ok('cors', (await R('/')).h.get('access-control-allow-origin') == O);
+ok('kapotte json', (await R('/login', '{')).s == 400); ok('lijst als body', (await R('/login', '[1]')).s == 400); ok('prototype pad', (await R('/constructor', {}, a.tok)).s == 404);
+// logboek
+const e = (id, m, extra = {}) => ({ id, c: 'heineken', n: 'Heineken', ic: 'bier', ml: 300, abv: 5, p: 2.5, t: nu - m * 6e4, u: nu, ...extra });
+let s = await R('/sync', { since: 0, up: [e('e1', 30), e('e2', 20, { n: '<b>x</b>\u0000' }), e('oud', 3000), { id: '../x' }, null, 5], prefs: { fav: ['corona'] } }, a.tok);
+ok('opslaan', s.entries?.length == 3 && s.rev == 1, JSON.stringify(s).slice(0, 300));
+ok('ander toestel', (s = await R('/sync', { since: 0 }, a.tok)).entries.length == 3 && s.prefs.fav[0] == 'corona');
+ok('niets nieuws', (s = await R('/sync', { since: 1 }, a.tok)).entries.length == 0 && s.prefs === null);
+ok('oudere wijziging verliest', (await R('/sync', { since: 0, up: [e('e1', 30, { ml: 999, u: nu - 1e5 })] }, a.tok)).entries.find(y => y.id == 'e1').ml == 300);
+s = await R('/sync', { since: 1, up: [{ id: 'e2', gone: 1, u: nu + 1, t: 0 }] }, a.tok); ok('verwijderen', s.entries.find(y => y.id == 'e2')?.gone == 1);
+ok('verwijderd blijft weg', (await R('/sync', { since: 0, up: [e('e2', 1, { u: nu + 5 })] }, a.tok)).entries.find(y => y.id == 'e2').gone == 1);
+ok('ander account ziet niets', (await R('/sync', { since: 0 }, b.tok)).entries.length == 0);
+s = await R('/sync', { since: 0, up: [e('g', 1, { ml: 'NaN', abv: 1e9, t: 9e15, p: -4 })] }, c.tok); ok('getallen begrensd', s.entries[0].ml == 0 && s.entries[0].abv == 100 && s.entries[0].p == 0 && s.entries[0].t < nu + 2 * 864e5);
+const veel = await R('/sync', { since: 0, up: Array.from({ length: 300 }, (_, i) => e('v' + i, i)) }, c.tok); ok('300 tegelijk', veel.entries?.length == 301);
+ok('te groot', (await R('/sync', { up: 'x'.repeat(6e5) }, c.tok)).s == 413);
+// vrienden
+ok('onbekende vriend', (await R('/friend', { user: 'zz' + x }, a.tok)).s == 404); ok('jezelf', (await R('/friend', { user: A }, a.tok)).s == 400);
+ok('verzoek', (await R('/friend', { user: '@' + B }, a.tok)).vriend === false);
+let sb = await R('/state', undefined, b.tok), sa = await R('/state', undefined, a.tok); ok('verzoek zichtbaar', sb.F.van[0]?.user == A && sa.F.naar[0]?.user == B && !sa.F.ja.length);
+ok('eigen verzoek niet zelf goedkeuren', (await R('/friend/yes', { id: b.me.id }, a.tok)).s == 404);
+// avond, nog geen vrienden
+const n = await R('/night', { name: 'Borrel', day: dag }, a.tok); ok('avond', /^[A-Z]{6}$/.test(n.code), JSON.stringify(n));
+sb = await R('/state', undefined, b.tok); ok('niet-vriend ziet avond niet', !sb.open.length);
+ok('niet-deelnemer kan niet kijken', (await R('/night/see', { code: n.code }, b.tok)).s == 404);
+await R('/friend/yes', { id: a.me.id }, b.tok); sb = await R('/state', undefined, b.tok); ok('vriend ziet avond', sb.F.ja[0]?.user == A && sb.open[0]?.code == n.code && sb.open[0].k == 1);
+ok('zoeken', (await R('/night/find', { code: n.code.toLowerCase() }, c.tok)).n?.name == 'Borrel'); ok('foute code', (await R('/night/find', { code: 'ZZZZZZ' }, c.tok)).s == 404);
+await R('/night/join', { code: n.code }, b.tok); await R('/sync', { since: 0, up: [e('b1', 5, { p: 99 })] }, b.tok);
+sa = await R('/state', undefined, a.tok); ok('stats', sa.nu == n.code && sa.P.length == 2 && sa.P.find(p => p.id == b.me.id).l.length == 1 && sa.P.find(p => p.id == a.me.id).l.length == 1, JSON.stringify(sa.P));
+ok('prijs en oude drankjes niet gedeeld', !JSON.stringify(sa.P).includes('99') && !JSON.stringify(sa.P).includes(String(nu - 3000 * 6e4)));
+ok('niet-host kan niet stoppen', (await R('/night/end', { code: n.code }, b.tok)).s == 403);
+await R('/night/leave', {}, b.tok); await R('/sync', { since: 0, up: [e('b2', -1)] }, b.tok);
+sa = await R('/state', undefined, a.tok); ok('na verlaten niet meer gedeeld', sa.P.find(p => p.id == b.me.id).l.length == 1 && (await R('/state', undefined, b.tok)).nu === null);
+await R('/night/end', { code: n.code }, a.tok); const see = await R('/night/see', { code: n.code }, b.tok); ok('terugkijken', see.n?.end && see.P.length == 2); ok('afgelopen avond dicht', (await R('/night/join', { code: n.code }, c.tok)).s == 404);
+// weigeren
+await R('/friend', { user: A }, c.tok); await R('/friend/no', { id: c.me.id }, a.tok); await R('/friend/no', { id: a.me.id }, c.tok); await R('/friend', { user: A }, c.tok);
+ok('geweigerd blijft geweigerd', !(await R('/state', undefined, a.tok)).F.van.length && (await R('/state', undefined, c.tok)).F.naar.length == 1);
+await R('/friend/no', { id: b.me.id }, a.tok); ok('vriend verwijderd', !(await R('/state', undefined, b.tok)).F.ja.length);
+// profiel, wachtwoord, herstel, verwijderen
+ok('profiel', (await R('/profile', { nick: ' <i>An\u202ena</i> verylongnamehere', kl: 99 }, a.tok)).me.kl == 7);
+ok('oud wachtwoord nodig', (await R('/password', { old: key(A, 'nee'), key: key(A, 'nieuw1234') }, a.tok)).s == 403);
+const a2 = await R('/login', { user: A, key: key(A, 'geheim123') }), pw = await R('/password', { old: key(A, 'geheim123'), key: key(A, 'nieuw1234') }, a.tok);
+ok('wachtwoord gewijzigd', pw.code && (await R('/state', undefined, a.tok)).s == 200 && (await R('/state', undefined, a2.tok)).s == 401);
+ok('oude herstelcode vervalt', (await R('/reset', { user: A, code: a.code, key: key(A, 'x') })).s == 401);
+const rs = await R('/reset', { user: A, code: pw.code.toLowerCase(), key: key(A, 'weer12345') }); ok('herstel', rs.tok && (await R('/state', undefined, a.tok)).s == 401 && (await R('/login', { user: A, key: key(A, 'weer12345') })).tok);
+await R('/logout', {}, rs.tok); ok('uitloggen', (await R('/state', undefined, rs.tok)).s == 401);
+let l; for (let i = 0; i < 10; i++) l = await R('/login', { user: B, key: key(B, 'raad' + i) }); ok('raden geblokkeerd', l.s == 429);
+ok('verwijderen vraagt wachtwoord', (await R('/delete', { key: key(B, 'x') }, b.tok)).s == 403);
+await R('/delete', { key: key(B, 'geheim123') }, b.tok); ok('account weg', (await R('/state', undefined, b.tok)).s == 401 && (await R('/friend', { user: B }, c.tok)).s == 404);
+console.log(`${goed} goed, ${fout} fout`); process.exit(fout ? 1 : 0);
