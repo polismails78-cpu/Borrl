@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Borrl</title>
 <meta name="description" content="Borrl: houd je drankjes bij, alleen of samen met vrienden. Met een groot assortiment, avonden met live stats en drankspellen. 18+">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://borrl-api.borrl-app.workers.dev http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://borrl-api.borrl-app.workers.dev http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icoon-192.png"><link rel="apple-touch-icon" href="icoon-180.png">
@@ -53,7 +53,7 @@ nav em{position:absolute;top:3px;left:50%;margin-left:9px;width:9px;height:9px;b
 .logo{font-size:26px;font-weight:800;color:var(--link);letter-spacing:-.03em}
 .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;color:inherit}
 .ib svg{width:25px;height:25px}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600;flex:none;letter-spacing:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600;flex:none;letter-spacing:0;position:relative;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .av.g{width:76px;height:76px;font-size:30px}
 .avs{display:flex}.avs .av{width:30px;height:30px;font-size:12px;box-shadow:0 0 0 2px var(--red);background:#fff!important;color:#17171a}.avs .av+.av{margin-left:-8px}
 .live{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:6px 16px 4px;background:var(--red);color:#fff;padding:14px 16px;min-height:68px;border-radius:20px}
@@ -190,7 +190,7 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--link
 @keyframes glans{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .sk.rond{width:36px;height:36px;border-radius:50%;flex:none}.sk.rg{width:52%;height:14px;border-radius:7px}.sk.rg.k{width:34%;height:11px;margin-top:8px}.sec .sk.rg{width:130px;height:18px}.sk.tg{width:108px;height:158px;flex:none;border-radius:20px}
 .pc{position:relative}.pc:has(>img:not([data-ok])){overflow:hidden;border-radius:14px;background:var(--soft)}
-img[data-f]{opacity:0}img[data-ok]{opacity:1}img[data-ok="1"]{animation:in .25s}
+img[data-f],img[data-b]{opacity:0}img[data-ok]{opacity:1}img[data-ok="1"]{animation:in .25s}
 @keyframes in{from{opacity:0}}
 #splash{position:absolute;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;pointer-events:none}#splash .logo{font-size:44px}
 /* home */
@@ -203,6 +203,20 @@ img[data-f]{opacity:0}img[data-ok]{opacity:1}img[data-ok="1"]{animation:in .25s}
 .list .ni{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--link);display:grid;place-items:center;flex:none}.ni svg{width:21px;height:21px}.nw .gi{width:36px;height:36px}
 .wk{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);margin:12px 16px 0;background:var(--tile);border-radius:20px;padding:14px 16px;min-height:76px}.wk .gr{flex:1}.wk b{display:block;font-size:20px}
 .wb{display:flex;align-items:flex-end;gap:5px;height:44px}.wb i{width:9px;border-radius:5px;background:var(--red);transition:height .4s cubic-bezier(.2,.8,.2,1)}.wb i.z{background:var(--soft)}
+/* avonden */
+.aks{display:grid;gap:12px;padding:0 16px}.ak{display:block;width:100%;background:var(--tile);border-radius:24px;overflow:hidden}.pg>.ak{width:calc(100% - 32px);margin:0 16px}
+.af{display:block;height:200px;background:var(--soft)}.af img,.ah img{width:100%;height:100%;object-fit:cover}
+.cr{--s:88px;display:flex;align-items:flex-end;justify-content:center;height:calc(var(--s)*1.05 + 18px);padding:18px 26px 0}.cr.gr0{--s:116px}
+.ci{flex:0 1 calc(var(--s)*var(--h)*var(--r) + 5px);display:flex;justify-content:center;align-items:flex-end}.ci .ph{flex:none;height:calc(var(--s)*var(--h));width:calc(var(--s)*var(--h)*var(--r))}
+.an{display:flex;align-items:flex-end;gap:12px;padding:14px 18px 16px}.an .gr{flex:1}.an .gr b{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}.an small{display:block}.at{text-align:right;flex:none}.at b{display:block;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.ah{display:block;width:calc(100% - 32px);height:min(300px,38vh);margin:0 16px 10px;border-radius:24px;overflow:hidden;background:var(--soft)}
+.cw{--s:104px;margin:0 16px;background:var(--tile);border-radius:24px;height:auto;padding:20px 28px 16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px 0}.acts>*{width:100%;margin:0;font-size:16px;padding-inline:8px;border-radius:18px}.acts>.btn:first-child:nth-last-child(odd),.acts>:only-child{grid-column:1/-1}
+.pf~.pick{display:grid!important;grid-template-columns:repeat(8,1fr);gap:8px!important}.pf~.pick button{width:100%!important;height:auto!important;aspect-ratio:1;max-width:44px}
+.fz{border-radius:20px;overflow:hidden;background:var(--soft);min-height:200px}.fz img{width:100%;max-height:58vh;object-fit:contain}
+.pf{display:grid;justify-items:center;gap:2px}.pf>button{position:relative}.pf .av.g{width:104px;height:104px;font-size:38px}.pf .ni{position:absolute;right:-4px;bottom:-2px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--up);display:grid;place-items:center;box-shadow:0 0 0 3px var(--up)}.pf b{margin-top:10px}.pf>span{display:flex;gap:20px}
+.snij{width:min(100%,300px);aspect-ratio:1;border-radius:50%;justify-self:center;touch-action:none;cursor:grab;background:var(--soft)}input[type=range]{accent-color:var(--red);background:none!important;padding:0!important}
+.ww{position:relative}.ww .txt{position:absolute;right:0;bottom:3px;padding:0 14px;font-size:15px;font-weight:600}.ww input{padding-right:84px!important}
 /* spellen */
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}.gg button{background:var(--tile);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column}.gg .gi{width:64px;height:64px;margin-bottom:14px}.gg b{font-weight:600}.gg small{margin-top:2px;line-height:1.3}
 /* kaart */
@@ -257,11 +271,12 @@ label.sw{display:flex}
   <div id="gate" class="gate" hidden><div class="bk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="gin" class="gin"></div></div>
   <div id="splash" aria-hidden="true"><span class="logo">Borrl</span></div>
 </div>
-<script src="start.js?v=16c435d856"></script>
-<script src="fotos/bronnen.js?v=16c435d856"></script>
-<script src="assortiment.js?v=16c435d856"></script>
-<script src="config.js?v=16c435d856"></script>
-<script src="kaart.js?v=16c435d856"></script>
-<script src="app.js?v=16c435d856"></script>
+<script src="start.js?v=5fbcf1102d"></script>
+<script src="fotos/bronnen.js?v=5fbcf1102d"></script>
+<script src="fotos/maten.js?v=5fbcf1102d"></script>
+<script src="assortiment.js?v=5fbcf1102d"></script>
+<script src="config.js?v=5fbcf1102d"></script>
+<script src="kaart.js?v=5fbcf1102d"></script>
+<script src="app.js?v=5fbcf1102d"></script>
 </body>
 </html>

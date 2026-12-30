@@ -37,7 +37,7 @@ async function wie(env, req) { // herleid een IP-adres niet: alleen een code erv
 }
 
 /* ---------- accounts ---------- */
-const ik = u => ({ id: u.id, user: u.name, nick: u.nick, kl: u.kl });
+const ik = u => ({ id: u.id, user: u.name, nick: u.nick, kl: u.kl, f: u.foto || null });
 async function sessie(env, user) {
   const tok = rand(32);
   await env.DB.prepare('INSERT INTO sessions(hash,user,exp) VALUES(?,?,?)').bind(await sha(tok), user, Date.now() + SESSIE).run();
@@ -84,18 +84,27 @@ const VELD = 'c,n,ic,ml,abv,t';
 async function mensen(env, n) {
   const einde = Math.min(n.day + DAG, n.ended || Infinity);
   const [m, e] = await env.DB.batch([
-    env.DB.prepare('SELECT u.id,u.nick,u.kl,m.gone FROM members m JOIN users u ON u.id=m.user WHERE m.code=? ORDER BY m.joined LIMIT 100').bind(n.code),
+    env.DB.prepare('SELECT u.id,u.nick,u.kl,u.foto,m.gone FROM members m JOIN users u ON u.id=m.user WHERE m.code=? ORDER BY m.joined LIMIT 100').bind(n.code),
     env.DB.prepare(`SELECT e.user,${VELD.split(',').map(x => 'e.' + x)} FROM members m JOIN entries e ON e.user=m.user AND e.t>=?2 AND e.t<=min(?3,ifnull(m.gone,?3))
       WHERE m.code=?1 AND e.gone=0 ORDER BY e.t LIMIT 3000`).bind(n.code, n.day, einde)]);
-  const P = m.results.map(x => ({ id: x.id, nick: x.nick, kl: x.kl, weg: !!x.gone, l: [] })), o = Object.fromEntries(P.map(p => [p.id, p]));
+  const P = m.results.map(x => ({ id: x.id, nick: x.nick, kl: x.kl, f: x.foto, weg: !!x.gone, l: [] })), o = Object.fromEntries(P.map(p => [p.id, p]));
   for (const x of e.results) o[x.user]?.l.push([x.c, x.n, x.ic, x.ml, x.abv, x.t]);
   return P;
 }
 const toon = n => ({ code: n.code, name: n.name, host: n.host, day: n.day, t: n.made, end: !!n.ended || n.day + DAG < Date.now(), k: n.k });
+const lid = n => ({ ...toon(n), f: n.foto || null, fv: n.foto_van || null }); // de foto is alleen voor deelnemers
 const loopt = n => n && !n.ended && n.day + DAG > Date.now();
 const vriend = (env, a, b) => env.DB.prepare("SELECT 1 FROM friends WHERE st='j' AND ((a=?1 AND b=?2) OR (a=?2 AND b=?1))").bind(a, b).first();
 const verlaat = (env, me) => env.DB.prepare(`UPDATE members SET gone=?1 WHERE user=?2 AND gone IS NULL AND code IN
   (SELECT code FROM nights WHERE ended IS NULL AND day>?3)`).bind(Date.now(), me, Date.now() - DAG);
+
+/* een deelnemer mag een foto plaatsen; vervangen of weghalen kan wie hem plaatste of wie de avond startte */
+async function magFoto(env, me, code) {
+  const n = await env.DB.prepare('SELECT n.* FROM nights n JOIN members m ON m.code=n.code AND m.user=? WHERE n.code=?').bind(me.id, code).first();
+  if (!n) nee(404, 'Deze avond is niet gevonden');
+  if (n.foto && n.foto_van != me.id && n.host != me.id) nee(403, 'Alleen wie de foto plaatste of de avond startte kan hem veranderen');
+  return n;
+}
 
 const mijn = {
   async 'POST /logout'(env, me, b, req, h) { await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(h).run(); return {} },
@@ -112,9 +121,9 @@ const mijn = {
     await limiet(env, 'p:' + me.id, 8, 15 * MIN);
     if (!await klopt(env, me, sleutel(b.key))) nee(403, 'Je wachtwoord klopt niet');
     const q = s => env.DB.prepare(s).bind(me.id);
-    await env.DB.batch([q('DELETE FROM entries WHERE user=?'), q('DELETE FROM friends WHERE a=?1 OR b=?1'),
+    await env.DB.batch([q('DELETE FROM entries WHERE user=?'), q('UPDATE nights SET foto=NULL,foto_van=NULL WHERE foto_van=?'), q('DELETE FROM fotos WHERE user=?'), q('DELETE FROM friends WHERE a=?1 OR b=?1'),
       env.DB.prepare('UPDATE nights SET ended=? WHERE host=? AND ended IS NULL').bind(Date.now(), me.id),
-      q('DELETE FROM members WHERE user=?'), env.DB.prepare('DELETE FROM nights WHERE code NOT IN (SELECT code FROM members)'), q('DELETE FROM sessions WHERE user=?'), q('DELETE FROM users WHERE id=?')]);
+      q('DELETE FROM members WHERE user=?'), env.DB.prepare('DELETE FROM nights WHERE code NOT IN (SELECT code FROM members)'), env.DB.prepare('DELETE FROM fotos WHERE code IS NOT NULL AND code NOT IN (SELECT code FROM nights)'), q('DELETE FROM sessions WHERE user=?'), q('DELETE FROM users WHERE id=?')]);
     return {};
   },
   async 'POST /profile'(env, me, b) {
@@ -150,14 +159,14 @@ const mijn = {
   /* vrienden en avonden in één keer */
   async 'GET /state'(env, me) {
     const nu = Date.now(), [f, n, o] = await env.DB.batch([
-      env.DB.prepare(`SELECT f.a,f.st,u.id,u.name,u.nick,u.kl FROM friends f JOIN users u ON u.id=CASE WHEN f.a=?1 THEN f.b ELSE f.a END WHERE f.a=?1 OR f.b=?1 ORDER BY u.nick COLLATE NOCASE LIMIT 1000`).bind(me.id),
+      env.DB.prepare(`SELECT f.a,f.st,u.id,u.name,u.nick,u.kl,u.foto FROM friends f JOIN users u ON u.id=CASE WHEN f.a=?1 THEN f.b ELSE f.a END WHERE f.a=?1 OR f.b=?1 ORDER BY u.nick COLLATE NOCASE LIMIT 1000`).bind(me.id),
       env.DB.prepare('SELECT n.*,m.gone g FROM members m JOIN nights n ON n.code=m.code WHERE m.user=? ORDER BY n.made DESC LIMIT 60').bind(me.id),
       env.DB.prepare(`SELECT n.*,(SELECT count(*) FROM members WHERE code=n.code AND gone IS NULL) k FROM nights n
         WHERE n.ended IS NULL AND n.day>?2 AND n.host IN (SELECT b FROM friends WHERE a=?1 AND st='j' UNION SELECT a FROM friends WHERE b=?1 AND st='j') ORDER BY n.made DESC LIMIT 50`).bind(me.id, nu - DAG)]);
     const F = { ja: [], van: [], naar: [] };
-    for (const x of f.results) if (x.st == 'j') F.ja.push(ik(x)); else if (x.a == me.id) { if (x.st != 'x') F.naar.push(ik(x)) } else if (x.st == 'w') F.van.push(ik(x));
+    for (const x of f.results) if (x.st == 'j') F.ja.push(ik(x)); else if (x.a == me.id) { if (x.st != 'x') F.naar.push({ ...ik(x), f: null }) } else if (x.st == 'w') F.van.push(ik(x));
     const a = n.results.find(x => !x.g && loopt(x));
-    return { me: ik(me), F, nu: a?.code || null, nights: n.results.map(toon), open: o.results.filter(x => x.code != a?.code).map(toon), P: a ? await mensen(env, a) : [] };
+    return { me: ik(me), F, nu: a?.code || null, nights: n.results.map(lid), open: o.results.filter(x => x.code != a?.code).map(toon), P: a ? await mensen(env, a) : [] };
   },
   async 'POST /friend'(env, me, b) {
     await limiet(env, 'f:' + me.id, 40, 60 * MIN);
@@ -215,7 +224,54 @@ const mijn = {
   async 'POST /night/see'(env, me, b) { // een eerdere avond terugkijken
     const n = await env.DB.prepare('SELECT n.* FROM nights n JOIN members m ON m.code=n.code AND m.user=? WHERE n.code=?').bind(me.id, schoon(b.code)).first();
     if (!n) nee(404, 'Deze avond is niet gevonden');
-    return { n: toon(n), P: await mensen(env, n) };
+    return { n: lid(n), P: await mensen(env, n) };
+  },
+  /* per afgelopen avond wat er gedronken is, plus de foto's van je eigen avonden */
+  async 'GET /nights'(env, me) {
+    const nu = Date.now(), W = `WITH a AS (SELECT n.code,n.day,min(n.day+${DAG},ifnull(n.ended,n.day+${DAG})) z FROM members m JOIN nights n ON n.code=m.code
+      WHERE m.user=?1 AND (n.ended IS NOT NULL OR n.day<?2) ORDER BY n.made DESC LIMIT 60)`;
+    const [d, m, f] = await env.DB.batch([
+      env.DB.prepare(`${W} SELECT a.code,e.c,e.n,e.ic,max(e.abv) abv,count(*) k,sum(e.user=?1) ik FROM a JOIN members m ON m.code=a.code JOIN entries e ON e.user=m.user AND e.t>=a.day AND e.t<=min(a.z,ifnull(m.gone,a.z))
+        WHERE e.gone=0 GROUP BY a.code,e.c,e.n,e.ic ORDER BY k DESC LIMIT 2000`).bind(me.id, nu - DAG),
+      env.DB.prepare(`${W} SELECT a.code,u.id,u.nick FROM a JOIN members m ON m.code=a.code JOIN users u ON u.id=m.user ORDER BY m.joined LIMIT 2000`).bind(me.id, nu - DAG),
+      env.DB.prepare('SELECT dag,id FROM fotos WHERE user=? AND dag IS NOT NULL').bind(me.id)]);
+    const S = {}, van = c => S[c] ??= { d: [], m: [] };
+    for (const x of m.results) van(x.code).m.push([x.id, x.nick]);
+    for (const x of d.results) van(x.code).d.push([x.c, x.n, x.ic, x.abv, x.k, x.ik]);
+    return { S, D: Object.fromEntries(f.results.map(x => [x.dag, x.id])) };
+  },
+
+  /* foto's: de app verkleint ze en haalt locatiegegevens eruit; hier komen alleen JPEG's binnen */
+  async 'POST /photo'(env, me, b) {
+    await limiet(env, 'fo:' + me.id, 40, 60 * MIN, 'Je hebt veel foto\'s geplaatst. Probeer het later opnieuw.');
+    const d = b.d, avond = b.code != null, dag = b.dag != null ? Math.floor(getal(b.dag, 0, 1e15)) : null;
+    if (typeof d != 'string' || !d.startsWith('/9j/') || d.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(d)) nee(400, 'Deze foto kan niet gebruikt worden');
+    if (d.length > (avond || dag != null ? 46e4 : 9e4)) nee(413, 'Deze foto is te groot');
+    const id = rand(16), nu = Date.now(), code = avond ? schoon(b.code) : null, zet = env.DB.prepare('INSERT INTO fotos(id,user,code,dag,d,made) VALUES(?,?,?,?,?,?)').bind(id, me.id, code, avond ? null : dag, d, nu);
+    if (avond) {
+      const n = await magFoto(env, me, code);
+      await env.DB.batch([env.DB.prepare('DELETE FROM fotos WHERE code=?').bind(n.code), zet, env.DB.prepare('UPDATE nights SET foto=?,foto_van=? WHERE code=?').bind(id, me.id, n.code)]);
+    } else if (dag != null) {
+      const k = await env.DB.prepare('SELECT count(*) k FROM fotos WHERE user=? AND dag IS NOT NULL').bind(me.id).first();
+      if (k.k >= 200) nee(413, 'Je hebt het maximum van 200 foto\'s bereikt');
+      await env.DB.batch([env.DB.prepare('DELETE FROM fotos WHERE user=? AND dag=?').bind(me.id, dag), zet]);
+    } else await env.DB.batch([env.DB.prepare('DELETE FROM fotos WHERE user=? AND code IS NULL AND dag IS NULL').bind(me.id), zet, env.DB.prepare('UPDATE users SET foto=? WHERE id=?').bind(id, me.id)]);
+    return { id };
+  },
+  async 'POST /photo/no'(env, me, b) {
+    if (b.code != null) { const n = await magFoto(env, me, schoon(b.code)); await env.DB.batch([env.DB.prepare('DELETE FROM fotos WHERE code=?').bind(n.code), env.DB.prepare('UPDATE nights SET foto=NULL,foto_van=NULL WHERE code=?').bind(n.code)]) }
+    else if (b.dag != null) await env.DB.prepare('DELETE FROM fotos WHERE user=? AND dag=?').bind(me.id, Math.floor(getal(b.dag, 0, 1e15))).run();
+    else await env.DB.batch([env.DB.prepare('DELETE FROM fotos WHERE user=? AND code IS NULL AND dag IS NULL').bind(me.id), env.DB.prepare('UPDATE users SET foto=NULL WHERE id=?').bind(me.id)]);
+    return {};
+  },
+  async 'GET /photo'(env, me, b, req) { // alleen voor jezelf, vrienden en mensen van dezelfde avond
+    const id = new URL(req.url).searchParams.get('id') || '';
+    const f = await env.DB.prepare(`SELECT d FROM fotos f WHERE id=?1 AND (user=?2
+      OR code IS NOT NULL AND EXISTS(SELECT 1 FROM members WHERE code=f.code AND user=?2)
+      OR code IS NULL AND dag IS NULL AND (EXISTS(SELECT 1 FROM friends WHERE a=f.user AND b=?2 AND st IN ('w','j')) OR EXISTS(SELECT 1 FROM friends WHERE a=?2 AND b=f.user AND st='j')
+        OR EXISTS(SELECT 1 FROM members x JOIN members y ON y.code=x.code WHERE x.user=?2 AND y.user=f.user)))`).bind(id, me.id).first();
+    if (!f) nee(404, 'Deze foto is er niet meer');
+    return { d: f.d };
   },
 };
 

@@ -46,11 +46,22 @@ await R('/friend/yes', { id: a.me.id }, b.tok); sb = await R('/state', undefined
 ok('zoeken', (await R('/night/find', { code: n.code.toLowerCase() }, c.tok)).n?.name == 'Borrel'); ok('foute code', (await R('/night/find', { code: 'ZZZZZZ' }, c.tok)).s == 404);
 await R('/night/join', { code: n.code }, b.tok); await R('/sync', { since: 0, up: [e('b1', 5, { p: 99 })] }, b.tok);
 sa = await R('/state', undefined, a.tok); ok('stats', sa.nu == n.code && sa.P.length == 2 && sa.P.find(p => p.id == b.me.id).l.length == 1 && sa.P.find(p => p.id == a.me.id).l.length == 1, JSON.stringify(sa.P));
-ok('prijs en oude drankjes niet gedeeld', !JSON.stringify(sa.P).includes('99') && !JSON.stringify(sa.P).includes(String(nu - 3000 * 6e4)));
+ok('prijs en oude drankjes niet gedeeld', sa.P.every(p => p.l.every(y => y.length == 6 && !y.includes(99))) && !JSON.stringify(sa.P).includes(String(nu - 3000 * 6e4)));
 ok('niet-host kan niet stoppen', (await R('/night/end', { code: n.code }, b.tok)).s == 403);
 await R('/night/leave', {}, b.tok); await R('/sync', { since: 0, up: [e('b2', -1)] }, b.tok);
 sa = await R('/state', undefined, a.tok); ok('na verlaten niet meer gedeeld', sa.P.find(p => p.id == b.me.id).l.length == 1 && (await R('/state', undefined, b.tok)).nu === null);
 await R('/night/end', { code: n.code }, a.tok); const see = await R('/night/see', { code: n.code }, b.tok); ok('terugkijken', see.n?.end && see.P.length == 2); ok('afgelopen avond dicht', (await R('/night/join', { code: n.code }, c.tok)).s == 404);
+// foto's
+const jpg = '/9j/' + 'A'.repeat(400), P = (id, t) => R('/photo?id=' + id, undefined, t);
+const fa = await R('/photo', { d: jpg }, a.tok); ok('profielfoto', /^[0-9a-f]{32}$/.test(fa.id) && (await R('/state', undefined, a.tok)).me.f == fa.id);
+ok('vriend ziet profielfoto', (await P(fa.id, b.tok)).d == jpg && (await R('/state', undefined, b.tok)).F.ja[0].f == fa.id); ok('vreemde ziet foto niet', (await P(fa.id, c.tok)).s == 404); ok('foto zonder login', (await P(fa.id)).s == 401);
+ok('geen jpeg', (await R('/photo', { d: 'PHN2Zz48L3N2Zz4=' }, a.tok)).s == 400 && (await R('/photo', { d: '/9j/"><script>A=' }, a.tok)).s == 400); ok('profielfoto te groot', (await R('/photo', { d: '/9j/' + 'A'.repeat(1e5) }, a.tok)).s == 413);
+const fn = await R('/photo', { d: jpg, code: n.code }, b.tok); ok('avondfoto', fn.id && (await P(fn.id, a.tok)).d == jpg && (await R('/night/see', { code: n.code }, a.tok)).n.f == fn.id);
+ok('buitenstaander avondfoto', (await P(fn.id, c.tok)).s == 404 && (await R('/photo', { d: jpg, code: n.code }, c.tok)).s == 404 && (await R('/photo/no', { code: n.code }, c.tok)).s == 404);
+const f2 = await R('/photo', { d: jpg, code: n.code }, a.tok); ok('host vervangt', f2.id && (await P(fn.id, a.tok)).s == 404); ok('ander mag niet vervangen', (await R('/photo', { d: jpg, code: n.code }, b.tok)).s == 403);
+const fd = await R('/photo', { d: jpg, dag }, c.tok); ok('foto van eigen avond', (await R('/nights', undefined, c.tok)).D[dag] == fd.id && (await P(fd.id, a.tok)).s == 404);
+const oz = await R('/nights', undefined, b.tok); ok('overzicht avonden', oz.S[n.code]?.m.length == 2 && oz.S[n.code].d.reduce((q, y) => q + y[4], 0) == 2 && oz.S[n.code].d.reduce((q, y) => q + y[5], 0) == 1, JSON.stringify(oz)); ok('overzicht leeg voor ander', !Object.keys((await R('/nights', undefined, c.tok)).S).length);
+await R('/photo/no', {}, a.tok); ok('profielfoto weg', (await P(fa.id, a.tok)).s == 404 && (await R('/state', undefined, a.tok)).me.f === null);
 // weigeren
 await R('/friend', { user: A }, c.tok); await R('/friend/no', { id: c.me.id }, a.tok); await R('/friend/no', { id: a.me.id }, c.tok); await R('/friend', { user: A }, c.tok);
 ok('geweigerd blijft geweigerd', !(await R('/state', undefined, a.tok)).F.van.length && (await R('/state', undefined, c.tok)).F.naar.length == 1);
