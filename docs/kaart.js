@@ -38,7 +38,7 @@ function rij(c,T,x,y,b,h,k,tel){
     c.drawImage(i.t.b,mx-ww/2,y-hh,ww,hh);
     if(tel){letter(c,44,700);c.fillStyle=k.ink;c.textAlign='center';c.fillText(i.t.k+'×',mx,y+74)}px+=br[j]+gat})}
 function cijfers(c,L,x,y,b,k){const w=b/L.length;L.forEach(([n,t],i)=>{c.textAlign='left';c.fillStyle=k.ink;letter(c,92,800);c.fillText(n,x+i*w,y);letter(c,36,500);c.fillStyle=k.mut;c.fillText(t,x+i*w,y+52)})}
-const getal=d=>[[d.totaal,drank(d.totaal)],[d.water,'water'],...(d.mensen>1?[[d.mensen,'mensen']]:[])];
+const getal=d=>[[d.totaal,drank(d.totaal)],...(d.water?[[d.water,'water']]:[]),...(d.mensen>1?[[d.mensen,'mensen']]:[])];
 const SOORT={
   lijn(c,W,H,d,k){const st=H>1500,M=84,o=st?230:96,u=st?H-250:H-92;
     const y=kop(c,d,k,M,o,W-2*M,st?132:112);

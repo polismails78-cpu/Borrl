@@ -34,7 +34,7 @@ carlsberg|Carlsberg|5|330
 sanmiguel|San Miguel|5|330
 guinness|Guinness|4.2|500
 radler|Amstel Radler|2
-vaasje|Tapbier|5|250|tap
+vaasje|Tapbier|5|250
 pint|Pint|5|500|pint`, `
 leffeb|Leffe Blond|6.6
 leffebr|Leffe Bruin|6.5
