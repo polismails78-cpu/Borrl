@@ -1,10 +1,23 @@
-/* laat de app ook zonder internet openen: eerst het netwerk, anders de bewaarde versie; foto's meteen uit de opslag */
-const NAAM = 'borrl-1', BASIS = ['./', 'start.js', 'qr.svg', 'app.js', 'config.js', 'assortiment.js', 'fotos/bronnen.js', 'app.webmanifest', 'icoon-192.png'];
-self.addEventListener('install', e => e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('borrl-') && x != NAAM).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+/* Laat de app meteen openen, ook zonder internet. De app komt uit de opslag; een nieuwe versie wordt op de
+   achtergrond opgehaald en is er de volgende keer. V en FOTO worden ingevuld door versie.mjs. */
+const V = '6b323b1064', NAAM = 'borrl-app-' + V, FOTO = 'borrl-fotos-d2faf93e64';
+const BASIS = ['./', ...['start.js', 'fotos/bronnen.js', 'assortiment.js', 'config.js', 'kaart.js', 'app.js'].map(f => f + '?v=' + V), 'qr.svg', 'app.webmanifest', 'icoon-192.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('borrl-') && x != NAAM && x != FOTO).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method != 'GET' || u.origin != location.origin) return;
-  const haal = async () => { const r = await fetch(e.request); if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(NAAM).then(k => k.put(e.request, c))) } return r };
-  e.respondWith(/\/fotos\/\d+\.js$/.test(u.pathname) ? caches.match(e.request).then(r => r || haal()) : haal().catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode == 'navigate' ? caches.match('./') : Response.error()))));
+  const foto = u.pathname.endsWith('.webp');
+  e.respondWith((async () => {
+    const c = await caches.open(foto ? FOTO : NAAM), r = await c.match(e.request.mode == 'navigate' ? './' : e.request);
+    if (r) return r;
+    const n = await fetch(e.request);
+    if (foto && n.ok) e.waitUntil(c.put(e.request, n.clone()));
+    return n;
+  })());
 });
+/* de app geeft door welke foto's er zijn, zodat ze ook zonder internet te zien zijn */
+self.addEventListener('message', e => { if (Array.isArray(e.data?.fotos)) e.waitUntil((async () => {
+  const c = await caches.open(FOTO), er = new Set((await c.keys()).map(r => r.url)), l = e.data.fotos.map(f => new URL(f, location).href).filter(f => f.startsWith(new URL('fotos/', location).href) && !er.has(f));
+  while (l.length) await Promise.all(l.splice(0, 6).map(f => c.add(f).catch(() => {})));
+})()) });

@@ -6,6 +6,7 @@ De app: https://polismails78-cpu.github.io/Borrl/
 
 - `docs/` is de app. GitHub Pages toont deze map.
 - `server/` is de server: een Cloudflare Worker met een D1-database.
+- `docs/kaart.js` tekent de deelkaarten, `docs/fotos/` bevat de foto's.
 - `live.mjs` zet de server online en vult het adres in de app in.
 
 ## Lokaal draaien
@@ -16,6 +17,12 @@ De app: https://polismails78-cpu.github.io/Borrl/
     node test/api.mjs
 
 Maak eerst `server/.dev.vars` met `PEPPER="<minstens 32 willekeurige tekens>"`. Serveer `docs/` op `http://localhost:8123`.
+
+## Na een wijziging in `docs/`
+
+    node versie.mjs
+
+Dit geeft de app een nieuw versienummer. Zonder die stap blijven telefoons de oude versie uit hun opslag tonen. Zet daarna alles op GitHub.
 
 ## Online zetten
 

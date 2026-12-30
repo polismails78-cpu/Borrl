@@ -29,7 +29,8 @@ water:'<path d="M12 7h24l-3 37H15z" fill="#fff"/><path d="M13 15h22l-2 27H15z" f
 const L=(b,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const UI={plus:L('<path d="M12 5v14M5 12h14"/>',2.2),back:L('<path d="M15 5l-7 7 7 7"/>',2.2),next:L('<path d="M9 5l7 7-7 7"/>',2.2),x:L('<path d="M6 6l12 12M18 6L6 18"/>'),q:L('<path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.500q-1 .5-1 2M12 17v.1"/><circle cx="12" cy="12" r="10"/>'),
 star:L('<path d="M12 3l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.500l-5.700 3.100 1.200-6.400L2.800 9.700l6.400-.8z"/>',1.8),
-home:L('<path class="fi" d="M5 4h11l-1.300 17H6.300z"/><path d="M15.600 9H18q2 0 2 2v3q0 2-2 2h-2.800"/>',1.8),dr:L('<path class="fi" d="M10 3h4v5q3 2 3 5v8H7v-8q0-3 3-5z"/>',1.8),sam:L('<circle class="fi" cx="9" cy="8" r="3.500"/><path class="fi" d="M2.500 20q.5-6.500 6.500-6.500t6.500 6.500z"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14q3.200 1.200 3.500 6"/>',1.8),game:L('<rect class="fi" x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 15v.01M15 9v.01M9 15v.01" stroke-width="2.600"/>',1.8),stat:L('<path d="M5 20v-7M12 20V4M19 20v-11"/>',2.600)};
+home:L('<path class="fi" d="M4 11l8-7 8 7v8q0 1.500-1.500 1.500h-4V15h-5v5.500h-4Q4 20.500 4 19z"/>',1.8),dr:L('<path class="fi" d="M10 3h4v5q3 2 3 5v8H7v-8q0-3 3-5z"/>',1.8),sam:L('<circle class="fi" cx="9" cy="8" r="3.500"/><path class="fi" d="M2.500 20q.5-6.500 6.500-6.500t6.500 6.500z"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14q3.200 1.200 3.500 6"/>',1.8),game:L('<rect class="fi" x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 15v.01M15 9v.01M9 15v.01" stroke-width="2.600"/>',1.8),stat:L('<path d="M5 20v-7M12 20V4M19 20v-11"/>',2.600)};
+UI.deel=L('<path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H6v11h12V10h-2"/>');UI.klok=L('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>');
 const chev='<span class="chev">'+UI.next+'</span>';
 
 /* ---------- gegevens op dit toestel ---------- */
@@ -46,9 +47,8 @@ const cat=i=>S.own.find(c=>c.id==i)||CAT.find(c=>c.id==i);
 /* getekende fles, klein flesje of blik in merkkleuren */
 const VORM={b:['M9 3h6v15q5 4 5 11v30q0 3-3 3H7q-3 0-3-3V29q0-7 5-11z','M8.500 1h7v4h-7z',4,16,30,26],l:['M9 5h6v11q7 2 7 8v35q0 3-3 3H5q-3 0-3-3V24q0-6 7-8z','M8.500 1h7v6h-7z',2,20,27,28],s:['M9.500 18h5v7q4 2 4 6v28q0 3-3 3h-7q-3 0-3-3V31q0-4 4-6z','M8.500 12h7v7h-7z',5.500,13,34,24],c:['M6 6h12l3 4v45l-3 4H6l-3-4V10z','M6 4h12v3H6z',3,18,15,36]};
 const fles=([v,g,l,t,n])=>{const[p,d,x,w,y,h]=VORM[v],f=Math.min(8,(h-3)/n.length/.56);return `<svg class="ph" viewBox="0 0 24 64" aria-hidden="true"><path d="${p}" fill="${g}"/><path d="${d}" fill="${v=='c'?'#b8b8bf':l}"/><path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${l}"/><text transform="translate(12 ${y+h/2}) rotate(-90)" text-anchor="middle" dy=".35em" font-family="system-ui,sans-serif" font-weight="800" font-size="${f.toFixed(1)}" fill="${t}">${n}</text><path d="M${x+w-4} ${y-3}h4v${h+8}h-4z" fill="#0002"/><path d="M${x+1.500} ${y-3}h1.500v${h+6}h-1.500z" fill="#fff5"/></svg>`};
-/* de foto's zelf laden na het eerste scherm, in vier delen */
-const BEELD=window.BEELD={},img=k=>`<img class="ph" data-f="${k}" ${BEELD[k]?`src="${BEELD[k]}"`:''} alt="" decoding="async">`;
-const laad=()=>[1,2,3,4].forEach(i=>{const s=document.createElement('script');s.src=`fotos/${i}.js`;s.onload=()=>document.querySelectorAll('img[data-f]:not([src])').forEach(e=>{if(BEELD[e.dataset.f])e.src=BEELD[e.dataset.f]});document.head.append(s)});
+/* foto's zijn losse bestanden; lukt laden niet, dan komt er een tekening voor in de plaats */
+const mis=new Set(),src=k=>`fotos/${k}.webp`,img=k=>mis.has(k)?V(ICO[cat(k)?.ic]||ICO.mix):`<img class="ph" data-f="${k}" src="${src(k)}" alt="" draggable="false">`;
 /* foto van een drankje of turfje; zonder foto een getekend glas */
 const pic=x=>{const c=cat(x.c||x.id),k=c?.ph||c?.id,f=PH[k];return `<span class="pc">${f?img(k):window.ETIKET[k]?fles(window.ETIKET[k]):V(ICO[c?.ic||x.ic]||ICO.mix)}</span>`};
 /* een avond loopt door tot 06:00 */
@@ -77,7 +77,7 @@ const LEEG={ja:[],van:[],naar:[]};
 async function sleutel(user,ww){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(ww.normalize('NFKC')),'PBKDF2',false,['deriveBits']);
   return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('borrl|'+user.trim().toLowerCase()),iterations:600000},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,oud:{},...{tok:null,me:null,sy:null},
-  begin(){const a=LS('borrl-account');if(a){this.tok=a.tok;this.me=a.me}this.sy=LS('borrl-sync')||{rev:0,ok:{},prefs:0};const c=LS('borrl-samen');if(c)this.zet(c)},
+  begin(){const a=LS('borrl-account');if(a){this.tok=a.tok;this.me=a.me}this.sy=LS('borrl-sync')||{rev:0,ok:{},prefs:0};const c=LS('borrl-samen');if(c)this.zet(c);this.vers=!c},
   get id(){return this.me?.id},
   async api(p,b){const tok=this.tok;let r;
     try{r=await fetch(window.BORRL_API+p,{method:b?'POST':'GET',headers:{...(tok?{Authorization:'Bearer '+tok}:{}),...(b?{'Content-Type':'application/json'}:{})},body:b?JSON.stringify(b):undefined,signal:AbortSignal.timeout(20000)})}
@@ -86,7 +86,7 @@ const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,oud:{},...{tok:null,me:null,sy:
     if(r.status==401&&tok){this.tok=null;LS('borrl-account',{tok:null,me:this.me});shut();closeGame();gate('in');throw Object.assign(new Error('Log opnieuw in om verder te gaan'),{uit:1})}
     if(!r.ok)throw Object.assign(new Error(j.fout||'Er ging iets mis. Probeer het opnieuw.'),{status:r.status});return j},
   /* ingelogd: gegevens van een ander account op dit toestel eerst weg */
-  erin(r){if(this.me&&this.me.id!=r.me.id||!this.me)this.schoon();this.tok=r.tok;this.me=r.me;S.nick=r.me.nick;S.kl=r.me.kl;LS('borrl-account',{tok:r.tok,me:r.me});keep();this.nu()},
+  erin(r){if(this.me&&this.me.id!=r.me.id||!this.me)this.schoon();this.tok=r.tok;this.me=r.me;S.nick=r.me.nick;S.kl=r.me.kl;LS('borrl-account',{tok:r.tok,me:r.me});keep();this.vers=!LS('borrl-samen');this.nu()},
   schoon(){for(const k of['borrl-account','borrl-sync','borrl-samen','borrl1'])LS(k,null);this.tok=this.me=null;this.sy={rev:0,ok:{},prefs:0};Object.assign(this,{N:{},open:[],P:[],F:LEEG,oud:{},vorig:null,st:'wacht'});S=leeg()},
   zet(s){const M=Object.fromEntries(s.nights.map(n=>[n.code,n]));this.N={...Object.fromEntries(s.open.map(n=>[n.code,n])),...M};this.mijn=s.nights.map(n=>n.code);this.open=s.open;this.P=s.P;this.F=s.F;S.nu=s.nu},
   prefs:()=>({fav:S.fav,own:S.own,pr:S.pr,wheel:S.wheel,players:S.players}),
@@ -94,7 +94,7 @@ const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,oud:{},...{tok:null,me:null,sy:
   klaar(){return!this.wacht().length&&!S.del.length&&this.sy.prefs==som(JSON.stringify(this.prefs()))},
   push(){if(!this.tok)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.nu(),500)},
   nu(){clearTimeout(this.tm);if(!this.tok)return Promise.resolve();if(this.bezig){this.weer=true;return this.bezig}
-    return this.bezig=this.rond().catch(e=>{if(e.net)this.st='weg';else if(!e.uit&&!e.oud&&e.message)toast(e.message)}).then(()=>{this.bezig=null;this.draw();if(this.weer){this.weer=false;return this.nu()}})},
+    return this.bezig=this.rond().catch(e=>{if(e.net)this.st='weg';else if(!e.uit&&!e.oud&&e.message)toast(e.message)}).then(()=>{this.bezig=null;this.vers=false;this.draw();if(this.weer){this.weer=false;return this.nu()}})},
   async rond(){
     if(S.nick&&(S.nick!=this.me.nick||S.kl!=this.me.kl)){const{me}=await this.api('/profile',{nick:S.nick,kl:S.kl});if(S.nick.trim()==me.nick||SV!='prof')S.nick=me.nick;this.me=me;LS('borrl-account',{tok:this.tok,me})}
     for(let i=0;i<60;i++){
@@ -113,8 +113,8 @@ const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,oud:{},...{tok:null,me:null,sy:
   async samen(){const s=await this.api('/state');this.zet(s);LS('borrl-samen',s);keep();this.st='aan'},
   /* iets doen op de server en daarna alles verversen */
   async doe(p,b){const r=await this.api(p,b);await this.samen().catch(()=>{});this.draw();return r},
-  draw(){if(!this.tok||G)return;const j=JSON.stringify([this.st,this.F,this.P,this.open,S.nu,S.log,S.fav,Object.values(this.N)]);if(j==this.vorig)return;this.vorig=j;
-    const a=document.activeElement;if(tab!='dr'&&!(a&&$('shell').contains(a)&&a.tagName=='INPUT'))render();else navi();if(SV=='mens')mens(MV)}
+  draw(){if(!this.tok||G)return;const j=JSON.stringify([this.vers,this.st,this.F,this.P,this.open,S.nu,S.log,S.fav,Object.values(this.N)]);if(j==this.vorig)return;this.vorig=j;
+    if(tab!='dr')render();else navi();if(SV=='mens')mens(MV)}
 };
 const ini=n=>(n||'?').trim().split(/\s+/).map(w=>[...w][0]).slice(0,2).join('').toUpperCase();
 const ava=(m,x='')=>`<span class="av ${x}" style="background:${KL[(m.kl|0)%KL.length]}" aria-hidden="true">${esc(ini(m.nick))}</span>`;
@@ -124,23 +124,46 @@ const las=l=>l.reduce((a,b)=>!a||b[5]>a[5]?b:a,null),telA=l=>l.filter(x=>x[4]>.5
 const obj=x=>({c:String(x[0]),n:String(x[1]),ic:String(x[2]),ml:+x[3]||0,abv:+x[4]||0,t:+x[5]||0});
 const actief=()=>S.nu&&Cloud.N[S.nu]&&!Cloud.N[S.nu].end&&Cloud.N[S.nu].day+24*H>Date.now()?S.nu:null;
 const linkCode=()=>(location.hash.match(/^#avond-([a-z]{6})$/i)||[])[1]?.toUpperCase();
-function openLink(){const c=linkCode();if(!c||!Cloud.tok)return;history.replaceState(null,'',location.pathname);if(c==actief()){tab='sam';render(false)}else zoek(c)}
+function openLink(){const c=linkCode();if(!c||!Cloud.tok)return;history.replaceState(history.state,'',location.pathname);if(c==actief()){tab='sam';render(false)}else zoek(c)}
 
 /* ---------- schermen ---------- */
-let tab='home',sel=today(),mon=0,flt='Alles',find='',D=null,G=null,undo=null,alt=null,SV=null,addDay=null,wk='week',sseg='wie',ssam='avond',PC=null,MV=null;
-const NAV=[['home','Vandaag'],['dr','Drankjes'],['sam','Samen'],['game','Spellen'],['stat','Overzicht']];
+let tab='home',sel=today(),mon=0,flt='Alles',find='',D=null,G=null,undo=null,alt=null,SV=null,addDay=null,K=null,wk='week',sseg='wie',ssam='avond',PC=null,MV=null;
+const NAV=[['home','Home'],['dr','Drankjes'],['sam','Samen'],['game','Spellen'],['stat','Overzicht']];
 const item=e=>`<button data-a="edit" data-v="${esc(e.id)}">${pic(e)}<span class="gr"><b>${esc(e.n)}</b><small>${e.ml} ml</small></span><time>${hm(e.t)}</time></button>`;
 const groep=l=>{const g=new Map();for(const e of l){const k=e.c+'|'+e.n;g.has(k)?g.get(k).push(e):g.set(k,[e])}return[...g.values()]};
+const laden=h=>`<div aria-busy="true" aria-label="Laden">${h}</div>`,vlak=(h,x='')=>`<div class="sk" style="height:${h}px;${x}"></div>`;
+const regels=n=>`<div class="list">${'<div><span class="sk rond"></span><span class="gr"><span class="sk rg"></span><span class="sk rg k"></span></span></div>'.repeat(n)}</div>`;
 function strook(){const c=actief();if(!c)return '';const a=avond(c),t=a.P.reduce((s,p)=>s+telA(p.l),0);
   return `<button class="live" data-a="tab" data-v="sam"><span><b>${esc(a.n.name)}</b><small>${a.P.length==1?'Alleen jij':a.P.length+' mensen'}, ${dr(t)}</small></span><span class="avs">${a.P.slice(0,4).map(p=>ava(p)).join('')}</span>${UI.next}</button>`}
+const kaartNu=()=>{const c=actief()||(Cloud.mijn||[]).find(k=>Cloud.N[k]?.end);return c||(S.log.length?'d'+day0(Math.max(...S.log.map(e=>e.t))):'')};
+/* wat er speelt: vrienden, avonden, je week en wat er nieuw is in de app */
+function nieuws(){
+  const t0=today(),R=[],g=LS('borrl-gezien')||[],F=Cloud.F,rij=(k,a,v,ic,t,s2,x)=>R.push(`<div data-k="${k}"><button class="gr nw" data-a="${a}" data-v="${esc(v)}">${ic}<span class="gr"><b>${t}</b><small>${s2}</small></span></button>${x?`<button class="ib" data-a="wegn" data-v="${k}" aria-label="Verbergen">${UI.x}</button>`:chev}</div>`);
+  const ic=x=>`<span class="ni">${x}</span>`;
+  if(F.van.length)rij('vz','vrn','',ava(F.van[0]),F.van.length==1?esc(F.van[0].nick)+' wil vrienden worden':F.van.length+' vriendschapsverzoeken','Bekijk het verzoek');
+  for(const n of Cloud.open.slice(0,2)){const f=F.ja.find(f=>f.id==n.host);rij('o'+n.code,'mee',n.code,f?ava(f):ic(UI.sam),esc(n.name)+' is bezig',`${f?'Van '+esc(f.nick)+', ':''}${n.k==1?'1 persoon':n.k+' mensen'}. Doe mee`)}
+  const o=(Cloud.mijn||[]).map(k=>Cloud.N[k]).find(n=>n?.end&&n.day>=shift(t0,-7));
+  if(o&&!g.includes('a'+o.code))rij('a'+o.code,'oud',o.code,ic(UI.klok),esc(o.name)+' terugzien',dn(o.day),1);
+  if(!F.ja.length&&!F.van.length&&!F.naar.length)rij('vr','vrn','',ic(UI.sam),'Voeg vrienden toe','Dan zie je wanneer ze een avond starten');
+  if(kaartNu()&&!g.includes('kaart1'))rij('kaart1','kaart',kaartNu(),ic(UI.deel),'Nieuw: maak een kaart','Deel je avond in je story of groepsapp',1);
+  const sp=GM[Math.floor(t0/864e5)%GM.length];rij('sp','spel',sp[0],`<span class="gi">${gpic(sp)}</span>`,'Spel van vandaag: '+sp[1],sp[2]);
+  return `<div class="list">${R.slice(0,5).join('')}</div>`}
+const groet=()=>{const h=new Date().getHours();return h<6?'Goedenacht':h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond'};
 function home(){
-  const t0=today(),l=on(t0),n=l.filter(alc).length,c=clear(),spend=l.reduce((s,e)=>s+(e.p||0),0),N={};
-  l.forEach(e=>N[e.c]=(N[e.c]||0)+1);
-  const F=S.fav.map(cat).filter(Boolean),W=cat('water');
-  return `<div class="pg"><div class="bar"><span class="logo">Borrl</span><button data-a="prof" aria-label="Profiel en instellingen" class="ib">${ava(S)}</button></div>
-  ${strook()}<div class="pad16" style="padding-top:12px"><h1>${n?dr(n)+' vandaag':'Nog niets gedronken'}</h1>${spend?`<p class="s">${eur(spend)} uitgegeven</p>`:''}</div>
-  <div class="shelf" style="margin-top:14px">${[...F,...S.fav.includes('water')?[]:[W]].map(c=>`<button class="bot" data-a="quick" data-v="${esc(c.id)}" aria-label="${esc(c.n)} toevoegen">${pic(c)}<span class="nm">${esc(c.n)}</span>${N[c.id]?`<i>${N[c.id]}</i>`:''}</button>`).join('')}</div><button class="more" data-a="tab" data-v="dr">${UI.plus}Ander drankje</button>
-  ${l.length?`<div class="sec"><h2>Vandaag</h2></div><div class="list">${groep(l).map(g=>`<div><button data-a="grp" data-v="${esc(g[0].id)}" class="gr" style="display:flex;align-items:center;gap:12px">${pic(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${g.length>1?'laatste om ':''}${hm(g[0].t)}</small></span></button><span class="stp"><button data-a="min" data-v="${esc(g[0].id)}" aria-label="Eén ${esc(g[0].n)} minder">−</button><output>${g.length}</output><button data-a="meer" data-v="${esc(g[0].id)}" aria-label="Nog een ${esc(g[0].n)}">+</button></span></div>`).join('')}</div>${c>Date.now()?`<p class="s pad16" style="margin-top:12px">Alcohol uit je bloed rond ${hm(c)}. Dit is een schatting: rijd niet als je gedronken hebt.</p>`:''}`:'<p class="emp">Tik op een drankje om het toe te voegen.</p>'}</div>`}
+  const t0=today(),l=on(t0),n=l.filter(alc).length,w=l.length-n,c=clear(),N={};l.forEach(e=>N[e.c]=(N[e.c]||0)+1);
+  const kop=`<div class="bar hk"><div><p class="s">${dn(Date.now())}</p><h1>${groet()}${S.nick?', '+esc(S.nick):''}</h1></div><button data-a="prof" aria-label="Profiel en instellingen" class="ib">${ava(S)}</button></div>`;
+  if(Cloud.vers)return `<div class="pg">${kop}${laden(vlak(172,'margin:14px 16px 0;border-radius:24px')+'<div class="sec"><span class="sk rg"></span></div><div class="row snel">'+'<span class="sk tg"></span>'.repeat(4)+'</div><div class="sec"><span class="sk rg"></span></div>'+regels(3))}</div>`;
+  const F=[...S.fav.map(cat).filter(Boolean),...S.fav.includes('water')?[]:[cat('water')]];
+  const W=Array.from({length:7},(_,i)=>shift(t0,i-6)),v=W.map(cnt),tot=v.reduce((a,b)=>a+b,0),mx=Math.max(...v,4);
+  return `<div class="pg">${kop}${strook()}
+  <button class="nu" data-a="${l.length?'vandaag':'tab'}" data-v="${l.length?'':'dr'}"><span class="gr"><small>Vandaag</small><span class="tel" id="tel" data-pop>${n}</span><b>${n==1?'drankje':'drankjes'}</b>${w>0?`<small>en ${w} zonder alcohol</small>`:''}</span><span class="nr">${c>Date.now()?`<small>Alcohol uit je bloed</small><b>rond ${hm(c)}</b>`:''}<span class="mini">${l.length?'Bekijken':'Toevoegen'}</span></span></button>
+  <div class="sec"><h2>Snel toevoegen</h2><button data-a="tab" data-v="dr">Alle drankjes</button></div>
+  <div class="row snel">${F.map(c=>`<button class="bot" data-a="quick" data-v="${esc(c.id)}" aria-label="${esc(c.n)} toevoegen">${pic(c)}<span class="nm">${esc(c.n)}</span>${N[c.id]?`<i data-pop>${N[c.id]}</i>`:''}</button>`).join('')}</div>
+  <div class="sec"><h2>Nieuws</h2></div>${nieuws()}
+  <button class="wk" data-a="tab" data-v="stat"><span class="gr"><small>Deze week</small><b>${dr(tot)}</b></span><span class="wb" aria-hidden="true">${v.map(x=>`<i class="${x?'':'z'}" style="height:${Math.max(12,x/mx*100)}%"></i>`).join('')}</span>${chev}</button></div>`}
+/* alles van vandaag, met plus en min */
+function vandaag(){const l=on(today()),spend=l.reduce((s,e)=>s+(e.p||0),0),c=clear();if(!l.length)return shut();SV='van';
+  sheet(`${title('Vandaag')}<p class="s" style="margin-top:-12px">${dr(l.filter(alc).length)}${spend?', '+eur(spend)+' uitgegeven':''}</p><div class="list">${groep(l).map(g=>`<div data-k="${esc(g[0].c+g[0].n)}"><button data-a="grp" data-v="${esc(g[0].id)}" class="gr nw">${pic(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${g.length>1?'laatste om ':''}${hm(g[0].t)}</small></span></button><span class="stp"><button data-a="min" data-v="${esc(g[0].id)}" aria-label="Eén ${esc(g[0].n)} minder">−</button><output data-pop>${g.length}</output><button data-a="meer" data-v="${esc(g[0].id)}" aria-label="Nog een ${esc(g[0].n)}">+</button></span></div>`).join('')}</div>${c>Date.now()?`<p class="s">Alcohol uit je bloed rond ${hm(c)}. Dit is een schatting: rijd niet als je gedronken hebt.</p>`:''}<button class="btn l" data-a="kaart" data-v="d${today()}">Kaart maken</button>`,'Vandaag')}
 
 const starB=c=>`<button class="ib star" data-a="star" data-v="${esc(c.id)}" aria-pressed="${S.fav.includes(c.id)}" aria-label="${esc(c.n)} als favoriet">${UI.star}</button>`;
 const prod=c=>`<div class="bot"><button data-a="pick" data-v="${esc(c.id)}">${pic(c)}<span class="nm">${esc(c.n)}${c.abv?`<small>${nf(c.abv)}%</small>`:''}</span></button>${starB(c)}</div>`;
@@ -163,14 +186,16 @@ function samen(){
   const live=!PC&&actief(),c=PC||live,a=c&&avond(c),nv=Cloud.F.van.length;
   const kop=PC?'':`<div class="bar"><h1>Samen</h1></div>${segm('ssam',[['avond','Avond'],['vriend','Vrienden'+(nv?` (${nv})`:'')]],ssam)}`;
   if(!PC&&ssam=='vriend')return `<div class="pg">${kop}${vrienden()}</div>`;
+  if(Cloud.vers)return `<div class="pg">${kop}${laden('<div class="intro">'+vlak(20,'width:80%')+vlak(54)+vlak(50)+'</div>'+regels(3))}</div>`;
+  if(PC&&a&&!Cloud.oud[PC]&&PC!=S.nu)return `<div class="pg"><div class="bar"><button class="ib" style="margin-left:-12px" data-a="weg" aria-label="Terug">${UI.back}</button><h1 style="flex:1;overflow-wrap:anywhere">${esc(a.n.name)}</h1></div><p class="s pad16">${dn(a.n.day)}</p>${laden('<div class="figs">'+vlak(92).repeat(3)+'</div><div style="height:20px"></div>'+vlak(48,'margin:0 16px 12px')+regels(4))}</div>`;
   if(a){const T=a.P.reduce((s,p)=>s+telA(p.l),0),W=a.P.reduce((s,p)=>s+telW(p.l),0);
     const feed=a.P.flatMap(p=>p.l.map(x=>({p,x:obj(x)}))).sort((x,y)=>y.x.t-x.x.t);
     const pop=Object.values(feed.filter(f=>alc(f.x)).reduce((o,f)=>((o[f.x.c+f.x.n]??={x:f.x,k:0}).k++,o),{})).sort((x,y)=>y.k-x.k).slice(0,9);
     return `<div class="pg">${kop}<div class="bar">${live?'':`<button class="ib" style="margin-left:-12px" data-a="weg" aria-label="Terug">${UI.back}</button>`}<${live?'h2':'h1'} style="flex:1;overflow-wrap:anywhere">${esc(a.n.name)}</${live?'h2':'h1'}>${live?`<button class="txt" data-a="inv">Uitnodigen</button><button class="txt" data-a="opt">Opties</button>`:''}</div>
     ${live?'':`<p class="s pad16">${dn(a.n.day)}</p>`}
-    <div class="figs"><div><span class="d">${T}</span><small>${T==1?'drankje':'drankjes'}</small></div><div><span class="d">${W}</span><small>water</small></div><div><span class="d">${a.P.length}</span><small>${a.P.length==1?'persoon':'mensen'}</small></div></div><div style="height:10px"></div>
+    <div class="figs"><div><span class="d" data-pop>${T}</span><small>${T==1?'drankje':'drankjes'}</small></div><div><span class="d" data-pop>${W}</span><small>water</small></div><div><span class="d" data-pop>${a.P.length}</span><small>${a.P.length==1?'persoon':'mensen'}</small></div></div>${feed.length?`<button class="more" data-a="kaart" data-v="${esc(c)}">${UI.deel}Kaart maken</button>`:''}<div style="height:20px"></div>
     ${segm('sseg',[['wie','Iedereen'],['wat','Drankjes'],['tijd','Tijdlijn']],sseg)}
-    ${sseg=='wie'?`<div class="list">${a.P.map(p=>({p,x:las(p.l)})).sort((x,y)=>(y.x?.[5]||0)-(x.x?.[5]||0)).map(({p,x})=>`<button data-a="mens" data-v="${esc(p.id)}">${ava(p)}<span class="gr"><b>${esc(p.nick)}${p.id==Cloud.id?' (jij)':''}</b><small>${p.weg?'Weggegaan. ':''}${x?esc(x[1])+' om '+hm(+x[5]):'Nog niets gedronken'}</small></span><em>${telA(p.l)}</em>${chev}</button>`).join('')}</div>`
+    ${sseg=='wie'?`<div class="list">${a.P.map(p=>({p,x:las(p.l)})).sort((x,y)=>(y.x?.[5]||0)-(x.x?.[5]||0)).map(({p,x})=>`<button data-a="mens" data-v="${esc(p.id)}">${ava(p)}<span class="gr"><b>${esc(p.nick)}${p.id==Cloud.id?' (jij)':''}</b><small>${p.weg?'Weggegaan. ':''}${x?esc(x[1])+' om '+hm(+x[5]):'Nog niets gedronken'}</small></span><em data-pop>${telA(p.l)}</em>${chev}</button>`).join('')}</div>`
     :sseg=='wat'?(pop.length?`<div class="shelf">${pop.map(f=>`<div class="bot">${pic(f.x)}<span class="nm">${esc(f.x.n)}</span><i>${f.k}</i></div>`).join('')}</div>`:'<p class="emp">Nog geen drankjes met alcohol.</p>')
     :`<div class="list">${feed.slice(0,60).map(f=>`<div>${pic(f.x)}<span class="gr"><b>${esc(f.p.nick)}</b><small>${esc(f.x.n)}</small></span><time>${hm(f.x.t)}</time></div>`).join('')||'<p class="emp">Nog niets gebeurd.</p>'}</div>`}</div>`}
   if(PC)PC=null;
@@ -205,25 +230,64 @@ const GM=[
 ['bom','Tikkende bom','Noem iets en geef door','pk',bombSvg]];
 const gpic=g=>g[0]=='rad'?wheelIcon:g[0]=='mex'?die(5):V(g[4]);
 
-const games=()=>`<div class="pg"><div class="bar"><h1>Spellen</h1></div><div class="list">${GM.map(g=>`<button data-a="play" data-v="${g[0]}"><span class="gi">${gpic(g)}</span><span class="gr"><b>${g[1]}</b><small>${g[2]}</small></span>${chev}</button>`).join('')}</div>
+const games=()=>`<div class="pg"><div class="bar"><h1>Spellen</h1></div><div class="gg">${GM.map(g=>`<button data-a="play" data-v="${g[0]}"><span class="gi">${gpic(g)}</span><b>${g[1]}</b><small>${g[2]}</small></button>`).join('')}</div>
 <div class="sec"><h2>Spelers</h2><button data-a="players">Aanpassen</button></div><p class="pad16">${S.players.map(esc).join(', ')}</p></div>`;
 const step=(l,a,v)=>`<div class="step"><span>${l}</span><div><button type="button" data-a="${a}" data-v="-1" aria-label="${l} lager">−</button><output>${v}</output><button type="button" data-a="${a}" data-v="1" aria-label="${l} hoger">+</button></div></div>`;
 const sw=(k,l,s)=>`<label class="sw"><span>${l}<small>${s}</small></span><input id="s-${k}" type="checkbox" data-s="${k}" ${S[k]?'checked':''}></label>`;
 const PAGES={home,dr:dranken,sam:samen,stat,game:games};
-function navi(){$('nav').innerHTML=NAV.map(([i,l])=>`<button data-a="tab" data-v="${i}" ${i==tab?'aria-current="page"':''}>${UI[i]}${l}${i=='sam'&&(actief()||Cloud.F.van.length)?'<em></em>':''}</button>`).join('')}
-function render(keep=true){
-  const a=document.activeElement,k=a&&$('shell').contains(a)&&a.dataset.a?[a.dataset.a,a.dataset.v]:null,y=$('main').scrollTop;
-  $('main').innerHTML=PAGES[tab]();navi();$('main').scrollTop=keep?y:0;
-  if(k)[...$('shell').querySelectorAll('[data-a]')].find(e=>e.dataset.a==k[0]&&e.dataset.v==k[1])?.focus({preventScroll:true})}
+/* bijwerken zonder opnieuw op te bouwen: alleen wat anders is verandert, dus foto's en invoer blijven staan */
+const sl=e=>e.nodeType!=1?'#'+e.nodeType:e.nodeName+'|'+(e.id||e.dataset.k||e.dataset.f||(e.dataset.a?e.dataset.a+'|'+(e.dataset.v||''):''));
+function gelijk(o,n){let c=o.firstChild;
+  for(const x of[...n.childNodes]){const k=sl(x);let m=c;while(m&&sl(m)!=k)m=m.nextSibling;
+    if(!m){o.insertBefore(x,c);continue}
+    if(m==c)c=c.nextSibling;else o.insertBefore(m,c);
+    if(m.nodeType!=1){if(m.data!=x.data)m.data=x.data;continue}
+    if(m.nodeName=='CANVAS')continue;
+    const pop='pop'in m.dataset&&m.textContent!=x.textContent;
+    for(const a of[...m.attributes])if(a.name!='data-ok'&&!x.hasAttribute(a.name))m.removeAttribute(a.name);
+    for(const a of x.attributes)if(m.getAttribute(a.name)!=a.value){m.setAttribute(a.name,a.value);if(a.name=='value'&&m.value!=a.value)m.value=a.value}
+    if(m.dataset.s)m.checked=x.hasAttribute('checked');
+    gelijk(m,x);
+    if(pop&&!calm)m.animate([{transform:'scale(1)'},{transform:'scale(1.28)'},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.3,1.4,.5,1)'})}
+  while(c){const z=c.nextSibling;c.remove();c=z}}
+/* foto's die al binnen zijn meteen tonen, de rest vloeit in */
+const klaarF=e=>e.querySelectorAll('img[data-f]:not([data-ok])').forEach(i=>{if(i.complete&&i.naturalWidth)i.dataset.ok='0'});
+function zet(e,h){const t=document.createElement('template');t.innerHTML=h;gelijk(e,t.content);klaarF(e)}
+$('app').addEventListener('load',e=>{if(e.target.dataset?.f&&!e.target.dataset.ok)e.target.dataset.ok='1'},true);
+$('app').addEventListener('error',e=>{const k=e.target.dataset?.f;if(k){mis.add(k);e.target.outerHTML=img(k)}},true);
+addEventListener('online',()=>mis.clear());
+function navi(){zet($('nav'),NAV.map(([i,l])=>`<button data-a="tab" data-v="${i}" ${i==tab?'aria-current="page"':''}><span>${UI[i]}</span>${l}${i=='sam'&&(actief()||Cloud.F.van.length)?'<em></em>':''}</button>`).join(''))}
+$('main').innerHTML=NAV.map(([i])=>`<section id="p-${i}" hidden></section>`).join('');
+const pg=()=>$('p-'+tab);
+let was='';
+function render(keep=true){const p=pg(),nu=tab+(PC||''),vorig=was;was=nu;
+  for(const x of $('main').children)x.hidden=x!=p;
+  zet(p,PAGES[tab]());navi();if(!keep)p.scrollTop=0;
+  if(nu!=vorig&&!calm){const diep=PC?1:vorig.startsWith(tab)&&vorig!=nu?-1:0;p.animate([{opacity:0,transform:diep?`translateX(${diep*36}px)`:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:diep?260:200,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  if(SV=='van')vandaag();laag()}
+/* de terugknop van de telefoon sluit eerst wat er openstaat */
+let wacht=false,lt=0;
+const diepte=()=>!$('sheet').hidden||!!G||($('gate').hidden?!!PC||tab!='home':!!$('gate').dataset.w);
+function laag(){clearTimeout(lt);lt=setTimeout(()=>{if(wacht)return;const b=history.state?.b;if(diepte()&&!b)history.pushState({b:1},'');else if(!diepte()&&b){wacht=true;history.back()}},0)}
+addEventListener('popstate',()=>{if(wacht){wacht=false;return laag()}if(history.state?.b||linkCode())return;
+  if(!$('sheet').hidden)A.shut();else if(G)closeGame();else if(!$('gate').hidden){if($('gate').dataset.w!='code')gate()}else if(PC)A.weg();else if(tab!='home')A.tab('home');laag()});
+/* een venster rustig laten verdwijnen: de inhoud verhuist naar een laag die wegschuift */
+function uit(el,naar){if(calm||!el.firstChild)return;const g=document.createElement('div');g.className=el.className+' weg';g.inert=true;g.append(...el.childNodes);g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));$('app').append(g);
+  const klaar=()=>g.remove(),o={duration:240,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'};if(naar=='onder'){g.animate([{backgroundColor:'#0000'}],o);g.firstElementChild.animate([{transform:'translateY(100%)'}],o).onfinish=klaar}else g.animate([{transform:'translateX(100%)'}],o).onfinish=klaar;setTimeout(klaar,600)}
+/* het drankje springt naar de teller */
+function vlieg(el){const a=el?.querySelector('.ph'),z=$('tel');if(calm||!a||!z)return;const f=a.getBoundingClientRect(),t=z.getBoundingClientRect(),c=a.cloneNode(true),x=t.left+t.width/2-f.left-f.width/2,y=t.top+t.height/2-f.top-f.height/2;if(!f.width)return;
+  Object.assign(c.style,{position:'fixed',left:f.left+'px',top:f.top+'px',width:f.width+'px',height:f.height+'px',zIndex:40,pointerEvents:'none'});document.body.append(c);
+  c.animate([{transform:'none',opacity:1},{transform:`translate(${x*.4}px,${y*.6-46}px) scale(.8)`,opacity:1,offset:.5},{transform:`translate(${x}px,${y}px) scale(.2)`,opacity:0}],{duration:520,easing:'cubic-bezier(.4,.1,.4,1)'}).onfinish=()=>c.remove();setTimeout(()=>c.remove(),900)}
 /* ---------- melding en bladen ---------- */
 let tt;
 const kopie=(t,m)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m,0,0,2500),()=>toast('Kopiëren lukt hier niet'));
 function toast(m,b,f,ms=4500,b2,f2){clearTimeout(tt);undo=f||null;alt=f2||null;$('toast').innerHTML=`<span>${esc(m)}</span>${b2?`<button data-a="tbtn2">${esc(b2)}</button>`:''}${b?`<button data-a="tbtn">${esc(b)}</button>`:''}`;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,ms)}
 let back=null;
-function sheet(h,label){$('toast').hidden=true;if($('sheet').hidden)back=document.activeElement;const o=$('sheet').firstElementChild,was=!$('sheet').hidden,y=was&&o?o.scrollTop:0;
-  $('sheet').innerHTML=`<div role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1" ${was?'style="animation:none"':''}>${h}</div>`;
-  $('sheet').hidden=false;$('shell').inert=true;$('game').inert=true;$('sheet').firstElementChild.scrollTop=y;if(!was)$('sheet').firstElementChild.focus()}
-function shut(){$('sheet').hidden=true;$('sheet').innerHTML='';$('game').inert=false;$('shell').inert=!!G;D=null;SV=null;if(back?.isConnected)back.focus({preventScroll:true})}
+function sheet(h,label){$('toast').hidden=true;const s=$('sheet'),open=!s.hidden,o=s.firstElementChild;if(!open)back=document.activeElement;
+  if(open&&o?.getAttribute('aria-label')==label)zet(o,h);
+  else{s.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1" ${open?'class="wissel"':''}>${h}</div>`;klaarF(s)}
+  s.hidden=false;$('shell').inert=true;$('game').inert=true;if(!open)s.firstElementChild.focus({preventScroll:true});laag()}
+function shut(){const s=$('sheet');if(!s.hidden)uit(s,'onder');s.hidden=true;s.innerHTML='';$('game').inert=false;$('shell').inert=!!G||!$('gate').hidden;D=null;SV=null;K=null;if(back?.isConnected)back.focus({preventScroll:true});laag()}
 const title=t=>`<div class="top"><h2>${t}</h2><button class="ib" data-a="shut" aria-label="Sluiten">${UI.x}</button></div>`;
 const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${hm(t)}`};
 function detail(){SV='det';const c=cat(D.c),own=D.own,sz=c?.sz||[['Shot',35],['Glas',125],['Glas',250],['Flesje',330],['Groot',500]],known=sz.some(s=>s[1]==D.ml);
@@ -257,6 +321,28 @@ function mens(id){const a=avond(PC||actief()),p=a?.P.find(p=>p.id==id);if(!p)ret
   sheet(`<div class="top">${ava(p,'g')}<button class="ib" style="align-self:start" data-a="shut" aria-label="Sluiten">${UI.x}</button></div><div><h1>${esc(p.nick)}</h1><p class="s">${dr(telA(p.l))}, ${telW(p.l)} water${l.length?', sinds '+hm(l.at(-1).t):''}</p></div><div class="list">${groep(l).map(g=>`<div>${pic(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${g.length>1?'laatste om ':''}${hm(g[0].t)}</small></span><em>${g.length}</em></div>`).join('')||'<p class="emp">Nog niets gedronken.</p>'}</div>`,'Deelnemer')}
 function grp(id){const e=S.log.find(e=>e.id==id);if(!e)return;const l=on(day0(e.t)).filter(x=>x.c==e.c&&x.n==e.n);if(l.length==1)return A.edit(id);SV='grp';sheet(`${title(esc(e.n))}<div class="list">${l.map(item).join('')}</div>`,'Aanpassen')}
 
+/* ---------- kaart om te delen ---------- */
+function bron(v){if(!v)return null;if(v[0]!='d'||!/^d\d+$/.test(v)){const a=avond(v);return a&&{naam:a.n.name,dag:a.n.day,P:a.P}}
+  const d=+v.slice(1),l=on(d);return l.length?{naam:dn(d,{weekday:'long'})+'avond',dag:d,P:[{id:Cloud.id,nick:S.nick,l:l.map(e=>[e.c,e.n,e.ic||'mix',e.ml,e.abv,e.t])}]}:null}
+const svgSrc=h=>{const b=h.match(/viewBox="([^"]+)"/)[1].split(' ');return 'data:image/svg+xml,'+encodeURIComponent(h.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${b[2]*10}" height="${b[3]*10}" `))};
+const bronF=x=>{const c=cat(x.c),k=c?.ph||c?.id,t=svgSrc(window.ETIKET[k]?fles(window.ETIKET[k]):V(ICO[c?.ic||x.ic]||ICO.mix));return{src:PH[k]&&!mis.has(k)?src(k):t,alt:t}};
+function gegevens(){const{b}=K,P=b.P.length<2?b.P:K.ik?b.P.filter(p=>p.id==Cloud.id):b.P,l=P.flatMap(p=>p.l.map(obj)),t=l.map(x=>x.t).filter(Boolean),a=t.length?hm(Math.min(...t)):'',z=t.length?hm(Math.max(...t)):'';
+  return{...K,naam:b.naam,datum:dn(b.dag),tijd:a==z?a:a+' tot '+z,totaal:l.filter(alc).length,water:l.filter(x=>x.c=='water').length,mensen:P.length,namen:K.namen&&!K.ik&&b.P.length>1?b.P.map(p=>p.nick):[],
+    top:groep(l.filter(x=>x.c!='water')).sort((x,y)=>y.length-x.length).map(g=>({n:g[0].n,k:g.length,...bronF(g[0])}))}}
+let kn=0,kb=null;
+const kan=()=>{try{return!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
+function kaart(){SV='kaart';const keus=(k,l)=>`<div class="segm">${l.map(([v,t])=>`<button data-a="ks" data-v="${k}:${v}" aria-pressed="${String(k=='ik'?+K.ik:K[k])==v}">${t}</button>`).join('')}</div>`,meer=K.b.P.length>1,d=kan();
+  sheet(`${title('Kaart maken')}<div class="kv"><canvas id="kc" width="1080" height="1920" class="sk" role="img" aria-label="Voorbeeld van je kaart"></canvas></div>
+  ${keus('soort',[['lijn','Drankjes'],['cijfer','Cijfer'],['bon','Bon']])}
+  <div class="kr"><div class="pick" role="group" aria-label="Kleur">${Object.entries(Kaart.KLEUR).map(([k,c])=>`<button data-a="ks" data-v="kleur:${k}" aria-pressed="${k==K.kleur}" aria-label="${c.naam}" style="background:${c.bg}"></button>`).join('')}</div>${keus('maat',[['story','Story'],['post','Bericht']])}</div>
+  ${meer?keus('ik',[['0','Hele avond'],['1','Alleen ik']]):''}${meer&&!K.ik?`<label class="sw"><span>Namen op de kaart<small>Vraag eerst of iedereen dat goed vindt</small></span><input id="knm" type="checkbox" ${K.namen?'checked':''}></label>`:''}
+  <div class="${d?'full two':''}">${d?'<button class="btn l" data-a="kop">Opslaan</button><button class="btn" data-a="kdeel">Delen</button>':'<button class="btn full" data-a="kop">Afbeelding opslaan</button>'}</div>`,'Kaart maken');teken()}
+async function teken(){const n=++kn;kb=null;const v=await Kaart.teken(gegevens()).catch(()=>null),c=$('kc');if(n!=kn||!c||!K)return;if(!v)return toast('De kaart kon niet gemaakt worden');
+  c.width=v.width;c.height=v.height;c.getContext('2d').drawImage(v,0,0);c.classList.remove('sk');v.toBlob(b=>{if(n==kn)kb=b},'image/png')}
+const naamK=()=>'borrl-'+(plain(K.b.naam).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'avond')+'.png';
+async function deelK(){if(!kb)return toast('Nog even, de kaart wordt gemaakt',0,0,1500);try{await navigator.share({files:[new File([kb],naamK(),{type:'image/png'})]})}catch(e){if(e.name!='AbortError')opslaanK()}}
+function opslaanK(){if(!kb)return toast('Nog even, de kaart wordt gemaakt',0,0,1500);const a=document.createElement('a'),u=URL.createObjectURL(kb);a.href=u;a.download=naamK();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+
 /* ---------- toevoegen ---------- */
 const redo=()=>{if(tab!='dr')render()}; // het assortiment hoeft niet opnieuw getekend te worden
 const rm=ids=>{S.log=S.log.filter(e=>!ids.includes(e.id));S.del=[...S.del,...ids]};
@@ -266,12 +352,13 @@ function put(es,stil){
   toast(`${es.length>1?es.length+'× ':''}${es[0].n} toegevoegd${w?' op '+dn(day0(es[0].t),{day:'numeric',month:'short'}):''}`,'Ongedaan',()=>{rm(ids);save();redo();$('toast').hidden=true},4500,es.length==1?'Aanpassen':'',()=>{$('toast').hidden=true;A.edit(ids[0])})}
 const dayT=()=>addDay&&addDay!=today()?addDay+15*H:null;
 const A={
-tab:v=>{tab=v;sel=today();mon=0;addDay=null;find='';PC=null;ssam=v=='sam'&&!actief()&&Cloud.F.van.length?'vriend':'avond';if(v=='dr')flt='Alles';render(false)},
+tab:v=>{if(v==tab&&!PC&&pg().scrollTop>0){pg().scrollTo({top:0,behavior:'smooth'});return}tab=v;sel=today();mon=0;addDay=null;find='';PC=null;ssam=v=='sam'&&!actief()&&Cloud.F.van.length?'vriend':'avond';if(v=='dr')flt='Alles';render(false)},
 openday:()=>{const d=sel;tab='dr';find='';flt='Alles';addDay=d==today()?null:d;render(false)},nu:()=>{addDay=null;render()},shut:()=>{const p=SV;shut();if(p=='pl')G?.re?.();if(p=='prof'&&!G)render()},prof,
-flt:v=>{flt=v;find='';$('find').value='';$('rows').innerHTML=rows();const x=$('fl').scrollLeft;$('fl').innerHTML=chipsF();$('fl').scrollLeft=x;const c=$('fl').querySelector('[aria-pressed=true]');if(c){c.focus({preventScroll:true});$('fl').scrollLeft=c.offsetLeft-$('fl').offsetLeft-60}$('main').scrollTop=0},
+flt:v=>{flt=v;find='';$('find').value='';$('rows').innerHTML=rows();klaarF($('rows'));const x=$('fl').scrollLeft;$('fl').innerHTML=chipsF();$('fl').scrollLeft=x;const c=$('fl').querySelector('[aria-pressed=true]');if(c){c.focus({preventScroll:true});$('fl').scrollLeft=c.offsetLeft-$('fl').offsetLeft-60}pg().scrollTop=0},
 star:(v,el)=>{const i=S.fav.indexOf(v),o=i<0;o?S.fav.push(v):S.fav.splice(i,1);save();
   document.querySelectorAll('.star').forEach(b=>{if(b.dataset.v==v)b.setAttribute('aria-pressed',o)});if($('stx'))$('stx').textContent=o?'In je favorieten':'Bewaar als favoriet';if(tab=='home')render();toast(cat(v).n+(o?' staat nu bij je favorieten':' is geen favoriet meer'),0,0,1800)},
-quick:v=>put([mk(cat(v),dayT()||Date.now())]),grp,
+quick:(v,b)=>{vlieg(b);put([mk(cat(v),dayT()||Date.now())])},grp,vandaag,vrn:()=>{A.tab('sam');ssam='vriend';render()},spel:v=>{A.tab('game');openGame(v)},wegn:v=>{LS('borrl-gezien',[...(LS('borrl-gezien')||[]).slice(-30),v]);render()},
+kaart:v=>{const b=bron(v||kaartNu());if(!b)return toast('Voeg eerst een drankje toe');K={b,soort:'lijn',kleur:'rood',maat:'story',ik:false,namen:false};kaart()},ks:v=>{const[k,w]=v.split(':');K[k]=k=='ik'?w=='1':w;kaart()},kdeel:()=>deelK(),kop:()=>opslaanK(),
 min:v=>{const e=S.log.find(e=>e.id==v);if(!e)return;rm([v]);save();render();toast(e.n+' verwijderd','Ongedaan',()=>{const x={...e,id:uid(),u:Date.now()};S.log.push(x);save();render();$('toast').hidden=true})},
 meer:v=>{const e=S.log.find(e=>e.id==v);if(!e)return;put([{...e,id:uid(),t:Date.now()}],1)},
 pick:v=>{const c=cat(v);D={c:c.id,n:c.n,ic:c.ic,ml:c.ml,abv:c.abv,p:S.pr[c.id]||0,q:1,t:dayT()};detail()},
@@ -291,7 +378,7 @@ day:v=>{sel=+v;wk='maand';const m=new Date(sel),n=new Date(today());mon=(m.getFu
 mon:v=>{mon=Math.min(0,mon+ +v);render()},
 start:start_,mee:v=>{const n=Cloud.N[v];n&&!n.end?meedoen(n):toast('Deze avond is al afgelopen')},weg:()=>{PC=null;render(false)},mens:v=>mens(v),inv,opt,privacy,ww,wegacc,vriend,
 mee2:(v,b)=>actie(b,async()=>{await Cloud.nu();await Cloud.doe('/night/join',{code:v});PC=null;tab='sam';ssam='avond';sseg='wie';shut();render(false)}),
-oud:(v,b)=>actie(b,async()=>{if(!Cloud.oud[v])Cloud.oud[v]=(await Cloud.api('/night/see',{code:v})).P;PC=v;sseg='wie';render(false)}),
+oud:async v=>{tab='sam';PC=v;sseg='wie';render(false);if(Cloud.oud[v])return;try{Cloud.oud[v]=(await Cloud.api('/night/see',{code:v})).P;if(PC==v)render()}catch(e){if(PC==v){PC=null;render()}if(e.message&&!e.uit)toast(e.message)}},
 ssam:v=>{ssam=v;render(false)},
 fja:(v,b)=>actie(b,async()=>{await Cloud.doe('/friend/yes',{id:v});toast('Jullie zijn nu vrienden',0,0,2500)}),fnee:(v,b)=>actie(b,()=>Cloud.doe('/friend/no',{id:v})),
 fweg:v=>{const p=Cloud.F.ja.find(p=>p.id==v);ask('Vriend verwijderen?',esc(p.nick)+' verdwijnt uit je vriendenlijst, en jij uit die van '+esc(p.nick)+'.','Verwijderen','fweg2',v)},fweg2:(v,b)=>actie(b,async()=>{await Cloud.doe('/friend/no',{id:v});shut()}),
@@ -303,7 +390,7 @@ cpl:()=>{const c=actief(),n=Cloud.N[c],url=location.origin+location.pathname+'#a
 leave:()=>ask('Avond verlaten?','Wat je tot nu toe hebt toegevoegd blijft zichtbaar. Nieuwe drankjes deel je niet meer.','Verlaten','leave2'),
 leave2:(v,b)=>actie(b,async()=>{await Cloud.nu();await Cloud.doe('/night/leave',{});shut();render(false)}),
 end:()=>ask('Avond beëindigen?','De avond stopt voor iedereen. Je kunt hem terugzien bij Eerdere avonden.','Beëindigen','end2'),
-end2:(v,b)=>actie(b,async()=>{await Cloud.nu();await Cloud.doe('/night/end',{code:S.nu});shut();render(false)}),
+end2:(v,b)=>actie(b,async()=>{await Cloud.nu();const c=S.nu;await Cloud.doe('/night/end',{code:c});shut();A.oud(c)}),
 copy:()=>{const t='datum;tijd;drankje;ml;alcohol %;standaardglazen;prijs\n'+[...S.log].sort((a,b)=>a.t-b.t).map(e=>[loc(e.t).slice(0,10),hm(e.t),e.n.replace(/;/g,','),e.ml,nf(e.abv),nf(gl(e),2),nf(e.p||0,2)].join(';')).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Logboek gekopieerd, plak het in een spreadsheet'),()=>toast('Kopiëren lukt hier niet'))},
 players,plall:()=>{for(const p of avond(actief()).P){const n=p.nick.slice(0,14);if(!S.players.includes(n)&&S.players.length<12)S.players.push(n)}S.players=S.players.filter(n=>!/^Speler [12]$/.test(n)||S.players.length<4);save();players();if(!G)render()},rmp:v=>{if(S.players.length>2){S.players.splice(+v,1);save();players();if(!G)render()}},
@@ -315,14 +402,15 @@ $('app').addEventListener('click',e=>{if(e.target==$('sheet'))return A.shut();co
 $('app').addEventListener('input',e=>{const t=e.target,v=t.value;
   if(t.id=='gu')$('gm').textContent='';
   if(t.dataset.s){S[t.dataset.s]=t.checked;save()}
-  else if(t.id=='find'){find=v;$('rows').innerHTML=rows();$('fl').innerHTML=chipsF();$('main').scrollTop=0}
+  else if(t.id=='knm'){K.namen=t.checked;kaart()}
+  else if(t.id=='find'){find=v;$('rows').innerHTML=rows();$('fl').innerHTML=chipsF();klaarF($('rows'));pg().scrollTop=0}
   else if(t.id=='nk'&&SV=='prof'){if(v.trim()){S.nick=v.trim();save()}}
   else if(t.id=='dn')D.n=v;
   else if(t.id=='dp'){D.ps=v;D.p=Math.max(0,parseFloat(v.replace(',','.'))||0)}
   else if(t.id=='dt'){const x=+new Date(v);if(x)D.t=Math.min(x,Date.now())}});
 $('app').addEventListener('toggle',e=>{if(e.target.id=='more'&&D)D.open=e.target.open?1:0},true);
 $('app').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;
-  if(f=='pf'){const n=$('pn').value.trim();if(n&&S.players.length<12){S.players.push(n);save();players();if(!G)render();$('pn').focus()}}
+  if(f=='pf'){const n=$('pn').value.trim();if(n&&S.players.length<12){S.players.push(n);$('pn').value='';save();players();if(!G)render();$('pn').focus()}}
   if(f=='gf')return gateForm(e.target);
   const b=e.target.querySelector('.btn');
   if(f=='cf'){const c=$('code').value.trim();if(c)actie(b,()=>zoek(c))}
@@ -335,20 +423,20 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('sheet').hidden)A.shut(
 /* blad naar beneden vegen om te sluiten */
 {let y0=null,p;$('sheet').addEventListener('touchstart',e=>{p=$('sheet').firstElementChild;y0=p&&p.contains(e.target)&&p.scrollTop<=0&&!e.target.closest('input,textarea')?e.touches[0].clientY:null},{passive:true});
 $('sheet').addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>0){e.preventDefault();p.style.transform=`translateY(${d}px)`}else if(d<-4)y0=null},{passive:false});
-$('sheet').addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;if(d>90)A.shut();else p.style.transform=''})}
+$('sheet').addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;if(d>90)A.shut();else{p.animate([{transform:`translateY(${Math.max(0,d)}px)`},{transform:'none'}],{duration:200,easing:'ease-out'});p.style.transform=''}})}
 
 /* ---------- beginscherm, inloggen en account maken ---------- */
 let GC='';
-function gate(w=''){$('gate').hidden=false;$('shell').inert=true;$('toast').hidden=true;
+function gate(w=''){const g=$('gate'),was=!g.hidden;g.getAnimations().forEach(a=>a.cancel());g.hidden=false;g.dataset.w=w;$('shell').inert=true;$('toast').hidden=true;$('splash')?.remove();
   const form=(t,b,h,o='')=>`<div class="bar"><button class="ib" style="margin-left:-12px" data-a="gate" aria-label="Terug">${UI.back}</button></div><form id="gf" data-w="${w}" class="gf"><h1>${t}</h1>${h}<p id="gm" class="gm" role="alert"></p><button class="btn">${b}</button>${o}</form>`;
   const un=(v='')=>`<label>Gebruikersnaam<input id="gu" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_.]+" title="Letters, cijfers, punten en _" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(v)}"></label>`;
-  $('gate').className='gate'+(w?' f':'');
-  $('gate').innerHTML=w=='in'?form('Inloggen','Inloggen',un(Cloud.me?.user)+wwveld('gp','Wachtwoord'),'<button type="button" class="txt" style="text-align:center" data-a="gate" data-v="reset">Wachtwoord vergeten?</button>')
+  $('gin').className='gin'+(w?' f':'');if(was&&!calm)$('gin').animate([{opacity:0,transform:`translateX(${w?24:-24}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});laag();
+  $('gin').innerHTML=w=='in'?form('Inloggen','Inloggen',un(Cloud.me?.user)+wwveld('gp','Wachtwoord'),'<button type="button" class="txt" style="text-align:center" data-a="gate" data-v="reset">Wachtwoord vergeten?</button>')
   :w=='nieuw'?form('Account maken','Account maken',un()+wwveld('gp','Wachtwoord',1)+'<label class="sw"><span>Ik ben 18 jaar of ouder</span><input type="checkbox" id="go" role="switch" required></label>','<button type="button" class="txt" style="text-align:center" data-a="gate" data-v="privacy">Wat bewaart Borrl?</button>')
   :w=='reset'?form('Nieuw wachtwoord','Opslaan',un(Cloud.me?.user)+'<label>Herstelcode<input id="gc" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>'+wwveld('gp','Nieuw wachtwoord',1),'<p class="s">De herstelcode kreeg je toen je je account maakte.</p>')
-  :w=='code'?`<div class="gf" style="align-self:center"><h1>Bewaar je herstelcode</h1><p>Hiermee kun je een nieuw wachtwoord kiezen als je het vergeet. Er is geen andere manier.</p><p class="rc">${esc(GC)}</p><button class="btn l" data-a="cpc">Code kopiëren</button><button class="btn" data-a="klaar">Ik heb de code bewaard</button></div>`
-  :`<span class="logo">Borrl</span><div class="pic">${['heineken','corona','jager','spritz'].filter(k=>PH[k]).map(img).join('')}</div><section style="padding-top:20px"><h1>Houd je drankjes bij, samen met vrienden</h1><button class="btn" data-a="gate" data-v="nieuw">Account maken</button><button class="btn l" data-a="gate" data-v="in">Inloggen</button></section>`}
-const binnen=()=>{$('gate').hidden=true;$('gate').innerHTML='';$('shell').inert=false;tab='home';render(false);openLink()};
+  :w=='code'?`<div class="gf" style="grid-row:1/-1;align-self:center"><h1>Bewaar je herstelcode</h1><p>Hiermee kun je een nieuw wachtwoord kiezen als je het vergeet. Er is geen andere manier.</p><p class="rc">${esc(GC)}</p><button class="btn l" data-a="cpc">Code kopiëren</button><button class="btn" data-a="klaar">Ik heb de code bewaard</button></div>`
+  :`<span class="logo">Borrl</span><div class="pic">${['heineken','corona','jager','spritz'].filter(k=>PH[k]).map(k=>`<span>${img(k)}</span>`).join('')}</div><section style="padding-top:20px"><h1>Houd je drankjes bij, samen met vrienden</h1><button class="btn" data-a="gate" data-v="nieuw">Account maken</button><button class="btn l" data-a="gate" data-v="in">Inloggen</button></section>`;klaarF($('gin'))}
+const binnen=()=>{const g=$('gate'),dicht=()=>{g.hidden=true;$('gin').innerHTML='';laag()};$('shell').inert=false;tab='home';render(false);if(calm)dicht();else g.animate([{opacity:1},{opacity:0,transform:'scale(1.04)'}],{duration:320,easing:'ease-in'}).onfinish=dicht;openLink()};
 async function gateForm(f){const w=f.dataset.w,b=f.querySelector('.btn'),u=$('gu').value.trim().toLowerCase(),t=b.textContent;$('gm').textContent='';b.disabled=true;b.textContent='Even wachten…';
   try{const key=await sleutel(u,$('gp').value),r=await Cloud.api(w=='in'?'/login':w=='nieuw'?'/register':'/reset',{user:u,key,oud:$('go')?.checked,code:$('gc')?.value});
     Cloud.erin(r);if(r.code){GC=r.code;gate('code')}else binnen()}
@@ -377,10 +465,10 @@ const res=(a,b='')=>`<div class="res" role="status"><span class="d">${a}</span><
 const gbtn=(v,t,c='',x='')=>`<button class="btn full ${c}" data-a="g" data-v="${v}" ${x}>${t}</button>`;
 const after=(f,ms)=>{const g=G;g.t.push(setTimeout(()=>{if(G==g)f()},ms))};
 let opener=null;
-function openGame(id){const g=GM.find(x=>x[0]==id);if(!g)return;opener=id;G={id,t:[]};const el=$('game');el.className='';el.hidden=false;$('shell').inert=true;$('toast').hidden=true;
-  el.innerHTML=`<header><button class="ib" data-a="gx" aria-label="Terug naar spellen">${UI.back}</button><h2>${g[1]}</h2><button class="ib" data-a="rules" aria-label="Spelregels">${UI.q}</button></header><div id="gb"></div>`;
-  PLAY[id]($('gb'));el.querySelector('button').focus({preventScroll:true})}
-function closeGame(){G?.t.forEach(clearTimeout);G=null;$('game').hidden=true;$('game').innerHTML='';$('shell').inert=false;render();document.querySelector(`[data-a=play][data-v=${opener}]`)?.focus({preventScroll:true})}
+function openGame(id){const g=GM.find(x=>x[0]==id);if(!g)return;opener=id;G={id,t:[]};const el=$('game');el.className='game';el.hidden=false;$('shell').inert=true;$('toast').hidden=true;
+  el.innerHTML=`<header><button class="ib" data-a="gx" aria-label="Terug naar spellen">${UI.back}</button><h2>${g[1]}</h2><button class="ib" data-a="rules" aria-label="Spelregels">${UI.q}</button></header><div id="gb" class="gb"></div>`;
+  PLAY[id]($('gb'));el.querySelector('button').focus({preventScroll:true});laag()}
+function closeGame(){G?.t.forEach(clearTimeout);G=null;uit($('game'),'zij');$('game').hidden=true;$('game').innerHTML='';$('shell').inert=false;render();document.querySelector(`[data-a=play][data-v=${opener}]`)?.focus({preventScroll:true})}
 /* laat iets draaien en tikken; geeft f() aan het eind */
 function whirl(el,from,to,ticks,f){const ms=calm?50:4200;el.style.transition=`transform ${ms}ms cubic-bezier(.12,.7,.12,1)`;void el.getBoundingClientRect();el.style.transform=`rotate(${to}deg)`;
   if(!calm)for(let i=0;i<ticks;i++)after(()=>beep(520,.025),ms*.86*Math.pow(i/ticks,2.6));after(()=>{buzz([30,40,60]);beep(880,.25,'triangle',.12);f()},ms+60)}
@@ -443,16 +531,26 @@ kings(b){let dk=deck(),c=null,k=0;const draw=()=>{const r=c&&KR[c.v],end=k==4;b.
   G.on=v=>{if(v=='new'){dk=deck();c=null;k=0}else{c=dk.pop();if(c.v==13)k++;buzz(15);beep(420,.04,'triangle',.08)}draw()};draw()},
 hoger(b){let dk=deck(),c=dk.pop(),n=0,p=0,m='Hoger of lager?',s='';const draw=()=>b.innerHTML=`<p>${esc(S.players[p%S.players.length])} is aan de beurt. ${n} op rij, record ${S.best}</p>${cardH(c)}${res(m,s)}<div class="two full">${gbtn('h','Hoger')}${gbtn('l','Lager')}</div>`;
   G.on=v=>{if(!dk.length)dk=deck();const x=dk.pop(),ok=x.v==c.v||(x.v>c.v)==(v=='h');c=x;if(ok){n++;if(n>S.best){S.best=n;save()}m='Goed';s='Nog een keer?';beep(500+n*60,.1,'triangle',.1)}else{m='Fout';s=`${esc(S.players[p%S.players.length])} neemt ${pen(1)}. Geef de telefoon door.`;n=0;p++;buzz(120);beep(160,.25,'square',.06)}draw()};draw()},
-bom(b){let l=shuffle(CATS),i=0,st=0;const draw=()=>{$('game').className=st==2?'boom':'';b.className=st==1?'live':'';b.innerHTML=`<p>${st==1?'Noem er één en geef door':st==2?'':'Zet het geluid aan'}</p><svg class="bomb" viewBox="0 0 48 48" aria-hidden="true">${st==2?'<path d="M24 0l5 12L41 4l-4 13 11 3-10 7 8 11-13-3-3 13-7-11-10 10 0-14L0 32l9-9L0 13l14 1L16 2l6 9z" fill="#d42a1a"/><path d="M24 13l3 7 7-3-3 7 6 4-8 1 0 7-5-5-6 5 0-8-7-2 6-4-2-7 6 4z" fill="#f4c23c"/>':bombSvg}</svg>${st==2?res('Boem!',`Wie hem vastheeft, neemt ${pen(2)}.`):res(esc(l[i]),st?'':'Dit is de categorie')}<div class="full" style="display:grid;gap:8px">${st==1?gbtn('stop','Stoppen','l'):st==2?gbtn('n','Volgende ronde',''):gbtn('go','Start','')+gbtn('n','Andere categorie','l')}</div>`};
+bom(b){let l=shuffle(CATS),i=0,st=0;const draw=()=>{$('game').className=st==2?'game boom':'game';b.className=st==1?'gb tikt':'gb';b.innerHTML=`<p>${st==1?'Noem er één en geef door':st==2?'':'Zet het geluid aan'}</p><svg class="bomb" viewBox="0 0 48 48" aria-hidden="true">${st==2?'<path d="M24 0l5 12L41 4l-4 13 11 3-10 7 8 11-13-3-3 13-7-11-10 10 0-14L0 32l9-9L0 13l14 1L16 2l6 9z" fill="#d42a1a"/><path d="M24 13l3 7 7-3-3 7 6 4-8 1 0 7-5-5-6 5 0-8-7-2 6-4-2-7 6 4z" fill="#f4c23c"/>':bombSvg}</svg>${st==2?res('Boem!',`Wie hem vastheeft, neemt ${pen(2)}.`):res(esc(l[i]),st?'':'Dit is de categorie')}<div class="full" style="display:grid;gap:8px">${st==1?gbtn('stop','Stoppen','l'):st==2?gbtn('n','Volgende ronde',''):gbtn('go','Start','')+gbtn('n','Andere categorie','l')}</div>`};
   let run=0;G.on=v=>{if(v=='n'){i=(i+1)%l.length;st=0}else if(v=='stop'){st=0;run++}else{st=1;const r=++run,end=Date.now()+15e3+rnd(30e3);const tick=()=>{if(r!=run||st!=1)return;const left=end-Date.now();if(left<=0){st=2;buzz([200,60,400]);beep(320,.9,'sawtooth',.25);return draw()}beep(left<6e3?980:760,.03);after(tick,left<6e3?240:left<14e3?480:800)};tick()}draw()};draw()}
 };
 /* ---------- start ---------- */
-Cloud.begin();laad();
+Cloud.begin();
 if(Cloud.tok){render(false);Cloud.nu();openLink()}else{gate(Cloud.me?'in':linkCode()?'nieuw':'')}
 addEventListener('hashchange',openLink);
 addEventListener('online',()=>Cloud.nu());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){tik=0;Cloud.nu();if(Cloud.tok&&!G&&$('sheet').hidden&&tab=='home')render()}else if(!Cloud.klaar())Cloud.nu()});
 /* tijdens een avond elke 10 seconden verversen, anders elke minuut */
 let tik=0;setInterval(()=>{if(!Cloud.tok||document.visibilityState!='visible'||G)return;if(++tik%6==0)return Cloud.nu();if(actief()&&(tab=='sam'||tab=='home'))Cloud.samen().then(()=>Cloud.draw()).catch(()=>{})},1e4);
-if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('splash')?.animate([{opacity:1},{opacity:0}],{duration:calm?1:220,fill:'forwards'}).finished.then(()=>$('splash')?.remove(),()=>{});
+/* voelt als een app: niet inzoomen met twee vingers en geen menu bij lang indrukken */
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches&&!e.target.closest('input,textarea,.rc,strong,a'))e.preventDefault()});
+/* openen uit de opslag, en een nieuwe versie nemen zodra de app even niet in beeld is */
+if('serviceWorker'in navigator&&location.protocol=='https:'){const w=navigator.serviceWorker,had=!!w.controller;let nieuw=false,reg,laatst=Date.now();
+  w.addEventListener('controllerchange',()=>{if(had)nieuw=true});
+  w.register('sw.js').then(r=>{reg=r;return w.ready}).then(r=>{if(!window.BORRL_UITLEG&&!navigator.connection?.saveData)setTimeout(()=>r.active?.postMessage({fotos:Object.keys(PH).map(src)}),2500)}).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){if(reg&&Date.now()-laatst>H){laatst=Date.now();reg.update().catch(()=>{})}}
+    else if(nieuw&&!G&&$('sheet').hidden&&$('gate').hidden&&Cloud.klaar())location.reload()})}
 }
