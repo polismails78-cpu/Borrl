@@ -10,14 +10,14 @@ const chrome=android&&/Chrome\//.test(ua)&&!/; wv\)|EdgA|OPR\/|SamsungBrowser|Du
 const gezien=()=>{try{return sessionStorage.getItem('borrl-laptop')}catch{return null}};
 if(!app&&(ios||android||!gezien())){
   window.BORRL_UITLEG=!!(ios||android);
-  const adres=location.href,code=(location.hash.match(/^#avond-([a-z]{6})$/i)||[])[1]?.toUpperCase();
+  const adres=location.href,code=(location.hash.match(/^#avond-([a-z]{6})$/i)||[])[1]?.toUpperCase(),vr=(location.hash.match(/^#vriend-([a-z0-9_.]{3,20})$/i)||[])[1]?.toLowerCase();
   const I=b=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
   const ic={deel:I('<path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H6v11h12V10h-2"/>'),plus:I('<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'),
     menu:I('<path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width="3.500"/>'),open:'<img src="icoon-192.png" alt="">'};
   const stap=(i,t,s,k)=>`<li><b>${i}</b><span>${t}${s?`<small>${s}</small>`:''}</span>${k?`<i>${ic[k]}</i>`:''}</li>`;
   const kop=(h,p)=>`<img class="ico" src="icoon-192.png" alt=""><h1>${h}</h1><p class="mu">${p}</p>`;
   const kopie='<button class="btn" id="skop">Link kopiëren</button>';
-  const uitn=code?`<p class="uitn">Je bent uitgenodigd voor een avond. Vul straks in de app bij Samen deze code in:<strong>${code}</strong></p>`:'';
+  const uitn=code?`<p class="uitn">Je bent uitgenodigd voor een avond. Vul straks in de app bij Samen deze code in:<strong>${code}</strong></p>`:vr?`<p class="uitn">Voeg straks in de app bij Samen, Vrienden deze gebruikersnaam toe:<strong style="letter-spacing:0;overflow-wrap:anywhere">${vr}</strong></p>`:'';
   const al=`<p class="mu s">Staat Borrl al op je ${ios?'beginscherm':'startscherm'}? Open de app dan daar.</p>`;
   const d=document.createElement('div');d.id='start';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Borrl openen');
   const zet=h=>{d.innerHTML=`<div>${h}</div>`};
