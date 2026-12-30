@@ -22,4 +22,4 @@ if (!url) throw new Error('Geen adres gevonden:\n' + uit);
 if (!w('secret list').includes('PEPPER')) w('secret put PEPPER', randomBytes(32).toString('hex'));
 fs.writeFileSync(conf, fs.readFileSync(conf, 'utf8').replace(/'https:\/\/borrl-api\.[^']*'/, `'${url}'`));
 fs.writeFileSync(html, fs.readFileSync(html, 'utf8').replace(/connect-src [^;]*;/, `connect-src 'self' ${url} http://localhost:8787;`));
-console.log('Server staat op', url, '\nDe app komt op', `https://${gh.toLowerCase()}.github.io/borrl/`);
+console.log('Server staat op', url, '\nDe app komt op', `https://${gh.toLowerCase()}.github.io/Borrl/`);

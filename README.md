@@ -2,6 +2,8 @@
 
 App om drankjes bij te houden, alleen of samen met vrienden. 18+.
 
+De app: https://polismails78-cpu.github.io/Borrl/
+
 - `docs/` is de app. GitHub Pages toont deze map.
 - `server/` is de server: een Cloudflare Worker met een D1-database.
 - `live.mjs` zet de server online en vult het adres in de app in.
@@ -21,7 +23,7 @@ Maak eerst `server/.dev.vars` met `PEPPER="<minstens 32 willekeurige tekens>"`. 
     node live.mjs
     node live.mjs <github-naam> <account-id>
 
-Zet daarna de code op GitHub in een repository met de naam `borrl` en kies bij Settings, Pages: branch `main`, map `/docs`.
+Zet daarna de code op GitHub in een repository met de naam `Borrl` en kies bij Settings, Pages: branch `main`, map `/docs`.
 
 Verander het geheim `PEPPER` op Cloudflare nooit: dan werken alle wachtwoorden en herstelcodes niet meer.
 
