@@ -114,7 +114,7 @@ const mijn = {
     const q = s => env.DB.prepare(s).bind(me.id);
     await env.DB.batch([q('DELETE FROM entries WHERE user=?'), q('DELETE FROM friends WHERE a=?1 OR b=?1'),
       env.DB.prepare('UPDATE nights SET ended=? WHERE host=? AND ended IS NULL').bind(Date.now(), me.id),
-      q('DELETE FROM members WHERE user=?'), q('DELETE FROM sessions WHERE user=?'), q('DELETE FROM users WHERE id=?')]);
+      q('DELETE FROM members WHERE user=?'), env.DB.prepare('DELETE FROM nights WHERE code NOT IN (SELECT code FROM members)'), q('DELETE FROM sessions WHERE user=?'), q('DELETE FROM users WHERE id=?')]);
     return {};
   },
   async 'POST /profile'(env, me, b) {

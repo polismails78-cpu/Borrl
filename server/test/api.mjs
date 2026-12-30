@@ -1,6 +1,6 @@
 // Test de server lokaal: start eerst `wrangler dev`, daarna `node test/api.mjs`
 import { pbkdf2Sync, randomBytes } from 'node:crypto';
-const API = process.env.API || 'http://localhost:8787', O = 'http://localhost:8123';
+const API = process.env.API || 'http://localhost:8787', O = process.env.ORIGIN || 'http://localhost:8123';
 let goed = 0, fout = 0; const ok = (n, x, extra = '') => { x ? goed++ : (fout++, console.log('FOUT', n, extra)) };
 let ip = 1; const nieuwIp = () => ip = Math.floor(Math.random() * 1e9);
 const R = async (p, b, tok, h = {}) => { const r = await fetch(API + p, { method: b === undefined ? 'GET' : 'POST', headers: { Origin: O, ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...h }, body: b === undefined ? undefined : typeof b == 'string' ? b : JSON.stringify(b) }); const t = await r.text(); let j; try { j = JSON.parse(t) } catch { j = { ruw: t } } return { s: r.status, h: r.headers, ...j } };
@@ -66,4 +66,6 @@ await R('/logout', {}, rs.tok); ok('uitloggen', (await R('/state', undefined, rs
 let l; for (let i = 0; i < 10; i++) l = await R('/login', { user: B, key: key(B, 'raad' + i) }); ok('raden geblokkeerd', l.s == 429);
 ok('verwijderen vraagt wachtwoord', (await R('/delete', { key: key(B, 'x') }, b.tok)).s == 403);
 await R('/delete', { key: key(B, 'geheim123') }, b.tok); ok('account weg', (await R('/state', undefined, b.tok)).s == 401 && (await R('/friend', { user: B }, c.tok)).s == 404);
+// testaccounts opruimen
+for (const [u, w] of [[A, 'weer12345'], [C, 'geheim123']]) { const t = (await R('/login', { user: u, key: key(u, w) })).tok; ok('opruimen ' + u, (await R('/delete', { key: key(u, w) }, t)).s == 200) }
 console.log(`${goed} goed, ${fout} fout`); process.exit(fout ? 1 : 0);
