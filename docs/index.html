@@ -189,6 +189,19 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--link
 .gf{display:grid;gap:16px;padding:12px 20px;align-content:start;align-self:start}.gm{color:var(--link);font-weight:500}.gm:empty{display:none}
 .rc{font-size:23px;font-weight:700;letter-spacing:.04em;text-align:center;background:var(--tile);border-radius:20px;padding:22px 8px;-webkit-user-select:all;user-select:all}
 label.sw{display:flex}
+/* uitleg in de browser */
+#start{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:grid;padding:calc(28px + var(--st)) 20px calc(28px + var(--sb))}
+#start>div{width:100%;max-width:400px;margin:auto;display:grid;gap:14px;justify-items:center;text-align:center}
+#start .ico{width:84px;height:84px;border-radius:20px}#start h1{font-size:28px;text-wrap:balance}
+#start .mu{color:var(--mut);text-wrap:balance}#start .btn{width:100%;margin-top:8px}
+#start ol{list-style:none;margin:10px 0 0;padding:0;width:100%;display:grid;gap:10px;text-align:left}
+#start li{display:flex;align-items:center;gap:14px;background:var(--tile);border-radius:20px;padding:14px 16px;min-height:72px;font-weight:600}
+#start li b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;line-height:30px;text-align:center}
+#start li span{flex:1}#start li small{display:block;margin-top:2px}
+#start li i{flex:none;color:var(--link)}#start li svg{width:30px;height:30px}#start li img{width:36px;height:36px;border-radius:9px}
+#start .uitn{width:100%;background:var(--tile);border-radius:20px;padding:16px}#start strong{display:block;font-size:28px;letter-spacing:.12em;margin-top:4px;-webkit-user-select:all;user-select:all}
+#start .qr{width:200px;height:200px;border-radius:20px;margin-top:8px}
+#start .link{background:var(--tile);border-radius:14px;padding:14px;width:100%;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 </style>
 </head>
 <body>
@@ -202,6 +215,7 @@ label.sw{display:flex}
   <div id="toast" role="status" hidden></div>
   <div id="gate" class="gate" hidden></div>
 </div>
+<script src="start.js"></script>
 <script src="fotos/bronnen.js"></script>
 <script src="assortiment.js"></script>
 <script src="config.js"></script>

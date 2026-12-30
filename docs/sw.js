@@ -1,5 +1,5 @@
 /* laat de app ook zonder internet openen: eerst het netwerk, anders de bewaarde versie; foto's meteen uit de opslag */
-const NAAM = 'borrl-1', BASIS = ['./', 'app.js', 'config.js', 'assortiment.js', 'fotos/bronnen.js', 'app.webmanifest', 'icoon-192.png'];
+const NAAM = 'borrl-1', BASIS = ['./', 'start.js', 'qr.svg', 'app.js', 'config.js', 'assortiment.js', 'fotos/bronnen.js', 'app.webmanifest', 'icoon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('borrl-') && x != NAAM).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
