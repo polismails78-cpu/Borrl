@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Borrl</title>
 <meta name="description" content="Borrl: houd je drankjes bij, alleen of samen met vrienden. Met een groot assortiment, avonden met live stats en drankspellen. 18+">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://borrl-api.borrl-app.workers.dev http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://borrl-api.borrl-app.workers.dev https://tiles.openfreemap.org https://photon.komoot.io http://localhost:8787; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icoon-192.png"><link rel="apple-touch-icon" href="icoon-180.png">
@@ -240,6 +240,22 @@ nav em.g{background:#2fa84f}
 .rgl{display:grid;gap:16px}.rgl h3{margin-bottom:3px}.rgl p{color:light-dark(#45454b,#c4c4ca);font-size:16px}.rgl a{color:var(--link)}
 .mel{background:var(--k);color:var(--t);border-radius:20px;padding:22px 18px;display:grid;gap:10px}.mel h1{font-size:28px}.m112{background:var(--soft);border-radius:16px;padding:14px 16px}
 .nu .tags{margin-top:8px}
+/* fles waar een deel uit gedronken is */
+.pc.mg{position:relative}.gl{position:absolute;right:-4px;bottom:-3px;width:22px;height:22px;border-radius:8px;background:#fff;color:#17171a;display:grid;place-items:center;box-shadow:0 1px 3px #0003}.gl svg{width:15px;height:15px}.shelf .gl{right:calc(50% - 34px);width:26px;height:26px}.shelf .gl svg{width:18px;height:18px}
+.vul .ph:first-child{filter:saturate(.25) brightness(1.2) drop-shadow(0 0 1px #0009);opacity:.5}.vul .ph+.ph{clip-path:inset(calc(100% - var(--v)) 0 0 0)}
+.ci.vul{position:relative;flex:0 0 max(42px,calc(var(--s)*var(--h)*var(--r) + 5px))}.ci.vul .ph+.ph{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+.pil{position:absolute;bottom:40%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:22px;padding:0 6px 0 4px;border-radius:8px;background:#fff;color:#17171a;font-size:14px;font-weight:700;line-height:1;box-shadow:0 1px 4px #0004}.pil svg{width:15px;height:15px}
+/* kaart */
+.kp{height:100%;display:flex;flex-direction:column;padding-bottom:12px}.kb,.pkb{position:relative;border-radius:24px;overflow:hidden;background:var(--soft)}.kb{flex:1;margin:0 16px}.pkb{height:min(300px,38vh)}.kaartv{position:absolute!important;inset:0;border-radius:0}
+.kt{position:absolute;top:12px;left:12px;right:12px;padding:0;justify-content:space-between;pointer-events:none}.kt button{flex:none;box-shadow:0 2px 8px #0002;pointer-events:auto}.kt .kz{width:46px;justify-content:center;padding:0}.kt .kz svg{width:22px;height:22px}
+.km{width:46px;height:54px;padding:0;cursor:pointer}.km>span{display:block;width:46px;height:46px;border-radius:50%;border:3px solid #fff;overflow:hidden;box-shadow:0 2px 8px #0005;background:#fff;position:relative;z-index:1}.km>span .av,.km>span>img{width:100%;height:100%;object-fit:cover}.km::after{content:"";position:absolute;left:50%;bottom:3px;width:12px;height:12px;margin-left:-6px;background:#fff;transform:rotate(45deg);border-radius:2px}.km.bz>span{border-color:#2fa84f}.km.bz::after{background:#2fa84f}.km i{position:absolute;z-index:2;top:-5px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font:700 13px/22px system-ui;text-align:center}
+.kk{position:absolute;left:10px;right:10px;bottom:10px;max-height:60%;overflow-y:auto;background:var(--up);border-radius:20px;padding:6px;box-shadow:0 4px 18px #0003;animation:tin .2s;scrollbar-width:none}.kk.leeg{padding:16px;text-align:center}.kk>.ib{position:absolute;top:4px;right:4px;z-index:1}.kr2{display:flex;align-items:center;gap:12px;width:100%;padding:10px 46px 10px 8px;border-radius:14px}.kr2 .gr{flex:1}.kr2 b{display:block;font-size:18px;overflow-wrap:anywhere}.kr2 .tags{margin-top:5px}.kr2 .chev{display:none}.kf{width:60px;height:60px;border-radius:14px;overflow:hidden;flex:none}.kf img{width:100%;height:100%;object-fit:cover}.kk .ni{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--link);display:grid;place-items:center;flex:none}.kk .tag:not([class*=" "]){--k:var(--soft)}
+.pn{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-42px 0 0 -22px;pointer-events:none;filter:drop-shadow(0 2px 3px #0005)}.hr{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:14px;background:var(--up);color:var(--link);display:grid;place-items:center;box-shadow:0 2px 8px #0003}.hr svg{width:24px;height:24px}.hr:disabled{opacity:.5}
+.zr{position:absolute;inset:0;overflow-y:auto;background:var(--up);border:2px solid var(--soft);border-radius:24px;padding:6px}.zr button{display:block;width:100%;padding:10px 12px;min-height:52px;border-radius:12px}.zr button:active{background:var(--soft)}.zr b,.zr small{display:block}.lnk{color:var(--link);font-weight:600;min-height:32px}
+.bron{font-size:11px;text-align:center;margin:6px 0 0}#sheet .bron{margin:-8px 0 0}.maplibregl-map{font:inherit!important}
+.plk{max-width:100%}.tag svg{width:15px;height:15px;flex:none}
+.pers{gap:10px}.pers h1,.pers .tags{text-align:center;justify-content:center}.figs.pr{grid-auto-flow:row;grid-template-columns:1fr 1fr;padding:0}.zv{display:grid;gap:20px}.zv .segm{margin:8px 0 0}.zv .segm+.s{margin-top:8px}.kopt .mini{min-height:40px;background:var(--tile)}
+.list [aria-pressed=true]>.gr b{color:var(--link)}
 /* labels, titels en uitklappen */
 .rood{--k:light-dark(#fde3df,#4a1a14);--t:light-dark(#a3200f,#ffb3a8)}.blauw{--k:light-dark(#deeafd,#152f52);--t:light-dark(#184b94,#aaceff)}.groen{--k:light-dark(#daf2e1,#143a22);--t:light-dark(#14602c,#8fe0a8)}.geel{--k:light-dark(#ffecb8,#45340c);--t:light-dark(#694500,#ffd87a)}.paars{--k:light-dark(#ece3fb,#33234f);--t:light-dark(#572a90,#d3bcff)}.vol{--k:var(--red);--t:#fff}
 .tag{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:28px;padding:3px 10px;border-radius:9px;background:var(--k,var(--soft));color:var(--t,var(--ink));font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0;flex:none}
@@ -301,12 +317,12 @@ label.sw{display:flex}
   <div id="gate" class="gate" hidden><div id="gin" class="gin"></div></div>
   <div id="splash" aria-hidden="true"><span class="logo">Borrl</span></div>
 </div>
-<script src="start.js?v=ead535a031"></script>
-<script src="fotos/bronnen.js?v=ead535a031"></script>
-<script src="fotos/maten.js?v=ead535a031"></script>
-<script src="assortiment.js?v=ead535a031"></script>
-<script src="config.js?v=ead535a031"></script>
-<script src="kaart.js?v=ead535a031"></script>
-<script src="app.js?v=ead535a031"></script>
+<script src="start.js?v=44d5c88a56"></script>
+<script src="fotos/bronnen.js?v=44d5c88a56"></script>
+<script src="fotos/maten.js?v=44d5c88a56"></script>
+<script src="assortiment.js?v=44d5c88a56"></script>
+<script src="config.js?v=44d5c88a56"></script>
+<script src="kaart.js?v=44d5c88a56"></script>
+<script src="app.js?v=44d5c88a56"></script>
 </body>
 </html>

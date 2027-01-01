@@ -30,12 +30,12 @@ const L=(b,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const UI={plus:L('<path d="M12 5v14M5 12h14"/>',2.2),back:L('<path d="M15 5l-7 7 7 7"/>',2.2),next:L('<path d="M9 5l7 7-7 7"/>',2.2),x:L('<path d="M6 6l12 12M18 6L6 18"/>'),q:L('<path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.500q-1 .5-1 2M12 17v.1"/><circle cx="12" cy="12" r="10"/>'),
 star:L('<path d="M12 3l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.500l-5.700 3.100 1.200-6.400L2.800 9.700l6.400-.8z"/>',1.8),
 home:L('<path class="fi" d="M4 11l8-7 8 7v8q0 1.500-1.500 1.500h-4V15h-5v5.500h-4Q4 20.500 4 19z"/>',1.8),dr:L('<path class="fi" d="M10 3h4v5q3 2 3 5v8H7v-8q0-3 3-5z"/>',1.8),sam:L('<circle class="fi" cx="9" cy="8" r="3.500"/><path class="fi" d="M2.500 20q.5-6.500 6.500-6.500t6.500 6.500z"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14q3.200 1.200 3.500 6"/>',1.8),game:L('<rect class="fi" x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 15v.01M15 9v.01M9 15v.01" stroke-width="2.600"/>',1.8),stat:L('<path d="M5 20v-7M12 20V4M19 20v-11"/>',2.600)};
-UI.deel=L('<path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H6v11h12V10h-2"/>');UI.foto=L('<path d="M4 8.500q0-1.500 1.500-1.500H8l1.500-2.500h5L16 7h2.500Q20 7 20 8.500v9q0 1.500-1.500 1.500h-13Q4 19 4 17.500z"/><circle cx="12" cy="13" r="3.500"/>');UI.beker=L('<path d="M7.500 4h9v6a4.500 4.500 0 0 1-9 0zM7.500 5.500h-3q0 5 3.500 5M16.500 5.500h3q0 5-3.500 5M12 14.500V18M8.500 20h7"/>',1.8);UI.kal=L('<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/>',1.8);UI.ok=L('<path d="M5 12.500l4.500 4.500L19 7.500"/>',3);UI.klok=L('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>');
+UI.deel=L('<path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H6v11h12V10h-2"/>');UI.foto=L('<path d="M4 8.500q0-1.500 1.500-1.500H8l1.500-2.500h5L16 7h2.500Q20 7 20 8.500v9q0 1.500-1.500 1.500h-13Q4 19 4 17.500z"/><circle cx="12" cy="13" r="3.500"/>');UI.beker=L('<path d="M7.500 4h9v6a4.500 4.500 0 0 1-9 0zM7.500 5.500h-3q0 5 3.500 5M16.500 5.500h3q0 5-3.500 5M12 14.500V18M8.500 20h7"/>',1.8);UI.kal=L('<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/>',1.8);UI.ok=L('<path d="M5 12.500l4.500 4.500L19 7.500"/>',3);UI.pen=L('<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>');UI.pin=L('<path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>');UI.oog=L('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',1.8);UI.hier=L('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>');UI.klok=L('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>');
 const chev='<span class="chev">'+UI.next+'</span>';
 
 /* ---------- gegevens op dit toestel ---------- */
 const PH=window.FOTOS||{},CAT=window.ASSORTIMENT,GR=window.GROEPEN;
-const DEF={log:[],players:['Speler 1','Speler 2'],pts:false,snd:true,best:0,wheel:['Vertel een geheim','Zing een refrein','Jij kiest de muziek','Haal de hapjes'],fav:['heineken','corona','jager','wit','spritz'],own:[],pr:{},del:[],nick:'',kl:0,nu:null};
+const DEF={log:[],players:['Speler 1','Speler 2'],pts:false,snd:true,best:0,wheel:['Vertel een geheim','Zing een refrein','Jij kiest de muziek','Haal de hapjes'],fav:['heineken','corona','jager','wit','spritz'],own:[],pr:{},del:[],nm:{},nick:'',kl:0,nu:null};
 const leeg=()=>JSON.parse(JSON.stringify(DEF));
 let S=leeg();
 try{S={...leeg(),...JSON.parse(localStorage.getItem('borrl1')||'{}')}}catch(e){}
@@ -50,7 +50,20 @@ const fles=([v,g,l,t,n])=>{const[p,d,x,w,y,h]=VORM[v],f=Math.min(8,(h-3)/n.lengt
 /* foto's zijn losse bestanden; lukt laden niet, dan komt er een tekening voor in de plaats */
 const mis=new Set(),src=k=>`fotos/${k}.webp`,img=k=>mis.has(k)?V(ICO[cat(k)?.ic]||ICO.mix):`<img class="ph" data-f="${k}" src="${src(k)}" alt="" draggable="false">`;
 /* foto van een drankje of turfje; zonder foto een getekend glas */
-const pic=x=>{const c=cat(x.c||x.id),k=c?.ph||c?.id,f=PH[k];return `<span class="pc">${f?img(k):window.ETIKET[k]?fles(window.ETIKET[k]):V(ICO[c?.ic||x.ic]||ICO.mix)}</span>`};
+const binn=x=>{const c=cat(x.c||x.id),k=c?.ph||c?.id,f=PH[k];return f?img(k):window.ETIKET[k]?fles(window.ETIKET[k]):V(ICO[c?.ic||x.ic]||ICO.mix)},pic=x=>`<span class="pc">${binn(x)}</span>`;
+/* Op de foto staat soms een hele fles terwijl je er een shotje of glas uit drinkt. Dan is alleen het deel
+   dat gedronken is in kleur, en staat erbij hoeveel glaasjes het waren. */
+const ENKEL=new Set(['flugel','b52','kamikaze','shotje','whisky']),WIJNF=new Set(['prosecco','moet','freixenet','sherry']);
+const flesV=c=>!c||ENKEL.has(c.id)?0:c.g=='Shotjes'||c.g=='Sterke drank'?700:WIJNF.has(c.id)?750:0;
+function flessen(l){const U=[],F=new Map();for(const x of l){const c=cat(x.c),V=flesV(c),ml=x.ml||(c?.ml||0)*x.k;if(!V||ml/x.k>V*.6){U.push(x);continue}let o=F.get(x.c);if(!o){o={...x,k:0,ml:0,V,wijn:V==750};F.set(x.c,o);U.push(o)}o.k+=x.k;o.ml+=ml}return U}
+const vulP=f=>(f>=1?100:Math.max(10,Math.round(f*100)))+'%';
+const picM=x=>{const V=flesV(cat(x.c));return V&&x.ml<=V*.6?`<span class="pc mg">${binn(x)}<i class="gl">${V==750?WIJNG:SHOTG}</i></span>`:pic(x)};
+const SHOTG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l-2 17H7z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="M6.800 11h10.400l-1 8.500H7.800z" fill="#c8641a"/></svg>',WIJNG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10q2 11-5 12-7-1-5-12zM12 15v6M8 21h8" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.600 8h8.800q0 5-4.400 5.800Q7.600 13 7.600 8z" fill="#e0a92e"/></svg>';
+/* hoe je het dronk: shotje, flesje, tapglas */
+const MN={klein:'klein glas',standaard:'glas',groot:'groot glas',enkel:'shotje','flesje of blik':'flesje',anders:''};
+function maatN(x){const c=cat(x.c||x.id),g=c?.g;if(!x.ml||x.c=='water')return'';if(x.ml<=70&&c?.id!='whisky'&&(g=='Shotjes'||g=='Sterke drank'||(c?.ic||x.ic)=='shot'))return{20:'mini shotje',50:'ruim shotje',70:'dubbele shot'}[x.ml]||'shotje';
+  const s=c?.sz?.find(s=>s[1]==x.ml)?.[0]?.toLowerCase();if(!s||c.los||g=='Eigen drankjes')return x.ml+' ml';if(s=='groot'&&/ier$/.test(g))return'halve liter';if(s=='groot'&&g=='Blikjes en mix')return'groot blik';if(c.id=='whisky')return'glas';return MN[s]??s}
+const maatT=x=>{const m=maatN(x);return!m?x.ml+' ml':/ ml$/.test(m)?m:cap(m)+', '+x.ml+' ml'};
 /* een avond loopt door tot 06:00 */
 const day0=t=>{const d=new Date(t);if(d.getHours()<6)d.setDate(d.getDate()-1);d.setHours(6,0,0,0);return +d};
 const today=()=>day0(Date.now());
@@ -81,8 +94,8 @@ const LEEG={ja:[],van:[],naar:[]};
 /* het wachtwoord verlaat dit toestel nooit: alleen deze afgeleide sleutel gaat naar de server */
 async function sleutel(user,ww){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(ww.normalize('NFKC')),'PBKDF2',false,['deriveBits']);
   return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('borrl|'+user.trim().toLowerCase()),iterations:600000},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,ken:[],lb:0,R:{},oud:{},S:{},D:{},...{tok:null,me:null,sy:null},
-  begin(){const a=LS('borrl-account');if(a){this.tok=a.tok;this.me=a.me}this.sy=LS('borrl-sync')||{rev:0,ok:{},prefs:0};const c=LS('borrl-samen');if(c)this.zet(c);this.vers=!c;const v=LS('borrl-avonden');if(v){this.S=v.S;this.D=v.D}},
+const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,ken:[],lb:0,kz:0,pz:0,pw:15,R:{},oud:{},S:{},D:{},L:{},...{tok:null,me:null,sy:null},
+  begin(){const a=LS('borrl-account');if(a){this.tok=a.tok;this.me=a.me}this.sy=LS('borrl-sync')||{rev:0,ok:{},prefs:0};const c=LS('borrl-samen');if(c)this.zet(c);this.vers=!c;const v=LS('borrl-avonden');if(v){this.S=v.S;this.D=v.D;this.L=v.L||{}}},
   get id(){return this.me?.id},
   async api(p,b){const tok=this.tok;let r;
     try{r=await fetch(window.BORRL_API+p,{method:b?'POST':'GET',headers:{...(tok?{Authorization:'Bearer '+tok}:{}),...(b?{'Content-Type':'application/json'}:{})},body:b?JSON.stringify(b):undefined,signal:AbortSignal.timeout(20000)})}
@@ -92,9 +105,9 @@ const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,ken:[],lb:0,R:{},oud:{},S:{},D:
     if(!r.ok)throw Object.assign(new Error(j.fout||'Er ging iets mis. Probeer het opnieuw.'),{status:r.status});return j},
   /* ingelogd: gegevens van een ander account op dit toestel eerst weg */
   erin(r){if(this.me&&this.me.id!=r.me.id||!this.me)this.schoon();this.tok=r.tok;this.me=r.me;S.nick=r.me.nick;S.kl=r.me.kl;LS('borrl-account',{tok:r.tok,me:r.me});keep();this.vers=!LS('borrl-samen');this.nu()},
-  schoon(){Beeld.leeg();for(const k of['borrl-account','borrl-sync','borrl-samen','borrl-avonden','borrl-gezien','borrl-grens','borrl1'])LS(k,null);this.tok=this.me=null;this.sy={rev:0,ok:{},prefs:0};Object.assign(this,{N:{},open:[],P:[],F:LEEG,ken:[],lb:0,R:{},oud:{},S:{},D:{},avs:'',vorig:null,st:'wacht'});S=leeg()},
-  zet(s){const M=Object.fromEntries(s.nights.map(n=>[n.code,n]));this.N={...Object.fromEntries(s.open.map(n=>[n.code,n])),...M};this.mijn=s.nights.map(n=>n.code);this.open=s.open;this.P=s.P;this.F=s.F;this.ken=s.ken||[];this.lb=s.me.lb||0;S.nu=s.nu},
-  prefs:()=>({fav:S.fav,own:S.own,pr:S.pr,wheel:S.wheel,players:S.players}),
+  schoon(){Beeld.leeg();for(const k of['borrl-account','borrl-sync','borrl-samen','borrl-avonden','borrl-gezien','borrl-grens','borrl1'])LS(k,null);this.tok=this.me=null;this.sy={rev:0,ok:{},prefs:0};Object.assign(this,{N:{},open:[],P:[],F:LEEG,ken:[],lb:0,kz:0,pz:0,pw:15,R:{},oud:{},S:{},D:{},L:{},avs:'',vorig:null,st:'wacht'});KV.leeg();S=leeg()},
+  zet(s){const M=Object.fromEntries(s.nights.map(n=>[n.code,n]));this.N={...Object.fromEntries(s.open.map(n=>[n.code,n])),...M};this.mijn=s.nights.map(n=>n.code);this.open=s.open;this.P=s.P;this.F=s.F;this.ken=s.ken||[];this.lb=s.me.lb||0;this.kz=s.me.kz||0;this.pz=s.me.pz||0;this.pw=s.me.pw??15;S.nu=s.nu},
+  prefs:()=>({fav:S.fav,own:S.own,pr:S.pr,wheel:S.wheel,players:S.players,...(Object.keys(S.nm).length?{nm:S.nm}:{})}),
   wacht(){const up=[];for(const e of S.log)if(this.sy.ok[e.id]!==sig(e))up.push(e);return up},
   klaar(){return!this.wacht().length&&!S.del.length&&this.sy.prefs==som(JSON.stringify(this.prefs()))},
   push(){if(!this.tok)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.nu(),500)},
@@ -110,19 +123,19 @@ const Cloud={st:'wacht',N:{},open:[],P:[],F:LEEG,ken:[],lb:0,R:{},oud:{},S:{},D:
       for(const{gone,...e}of r.entries){const l=m.get(e.id);if(gone){m.delete(e.id);delete ok[e.id];continue}if(weg.has(e.id)||l&&sig(l)!==ok[e.id])continue;m.set(e.id,e);ok[e.id]=sig(e)}
       S.log=[...m.values()];this.sy.rev=r.rev;
       if(nieuw)this.sy.prefs=ps;
-      else if(r.prefs&&som(JSON.stringify(this.prefs()))==ps){for(const k in this.prefs())if(r.prefs[k])S[k]=r.prefs[k];this.sy.prefs=som(JSON.stringify(this.prefs()))}
+      else if(r.prefs&&som(JSON.stringify(this.prefs()))==ps){for(const k of['fav','own','pr','wheel','players','nm'])if(r.prefs[k])S[k]=r.prefs[k];this.sy.prefs=som(JSON.stringify(this.prefs()))}
       else if(!this.sy.prefs)this.sy.prefs=1; // eerste keer: volgende ronde sturen
       keep();LS('borrl-sync',this.sy);
       if(!r.meer&&this.klaar())break}
     await this.samen()},
   async samen(){const s=await this.api('/state');if(this.me&&s.me.f!=this.me.f){this.me={...this.me,f:s.me.f};LS('borrl-account',{tok:this.tok,me:this.me})}this.zet(s);const k=s.nights.filter(n=>n.end).map(n=>n.code).join();if(k!=this.avs||!k&&!this.avs0)this.avonden().then(()=>{this.avs=k;this.avs0=1;this.draw()},()=>{});LS('borrl-samen',s);keep();this.st='aan'},
   /* samenvatting van alle afgelopen avonden */
-  async avonden(){const v=await this.api('/nights');this.S=v.S;this.D=v.D;LS('borrl-avonden',v)},
+  async avonden(){const v=await this.api('/nights');this.S=v.S;this.D=v.D;this.L=v.L||{};LS('borrl-avonden',v)},
   /* ranglijst ophalen, hooguit eens per minuut */
   async rang(w,p,nu){const k=w+p,o=this.R[k];if(!nu&&o&&Date.now()-o.t<6e4)return;const v=await this.api(`/ranks?w=${w}&p=${p}`);this.R={...this.R,[k]:{L:v.L,t:Date.now()}}},
   /* iets doen op de server en daarna alles verversen */
   async doe(p,b){const r=await this.api(p,b);await this.samen().catch(()=>{});this.draw();return r},
-  draw(){if(!this.tok||G)return;const j=JSON.stringify([this.vers,this.st,this.F,this.P,this.open,S.nu,S.log,S.fav,this.me.f,this.S,this.D,this.ken,this.lb,this.R,Object.values(this.N)]);if(j==this.vorig)return;this.vorig=j;
+  draw(){if(!this.tok||G)return;const j=JSON.stringify([this.vers,this.st,this.F,this.P,this.open,S.nu,S.log,S.fav,this.me.f,this.S,this.D,this.L,this.ken,this.lb,this.kz,this.pz,this.pw,this.R,Object.values(this.N)]);if(j==this.vorig)return;this.vorig=j;
     if(tab!='dr')render();else navi();if(SV=='mens')mens(MV)}
 };
 const ini=n=>(n||'?').trim().split(/\s+/).map(w=>[...w][0]).slice(0,2).join('').toUpperCase();
@@ -144,6 +157,7 @@ const hostT=n=>{const p=hostVan(n);return p?`<span class="tag geel hst">${ava(p)
 const pfK=()=>`<button data-a="prof" aria-label="Profiel en instellingen" class="pfk">${ava(ikke())}</button>`,kopP=(t,x='')=>`<div class="bar kopb"><h1>${t}</h1>${x}${pfK()}</div>`;
 const kopT=t=>`<div class="bar kopt"><button class="ib" data-a="weg" aria-label="Terug">${UI.back}</button><h1>${esc(t)}</h1></div>`;
 /* knoppen naast elkaar: [actie, waarde, icoon, tekst] */
+const plekT=p=>p?tag(esc(p[2]||'Op de kaart'),'plk',UI.pin):'';
 const rijA=l=>(l=l.filter(Boolean)).length?`<div class="ra">${l.map(([a,v,i,t],n)=>`<button data-a="${a}" ${v?`data-v="${esc(v)}"`:''} class="${a=='inv'?'v':''}">${i}<span>${t}</span></button>`).join('')}</div>`:'';
 /* keuzes staan in een blad, met alleen de gekozen waarde op de pagina */
 const kiesB=(a,t,l)=>`<button data-a="kiesl" data-v="${a}" aria-label="${t}: ${l}. Wijzigen"><span>${l}</span><span class="chev">${UI.next}</span></button>`;
@@ -153,7 +167,8 @@ const vouw=(k,t,l,h)=>`<button class="vh" data-a="vouw" data-v="${k}" aria-expan
 const ikke=()=>({nick:S.nick||Cloud.me?.nick||'',kl:S.kl,f:Cloud.me?.f});
 /* alles van één avond op een rij; je eigen drankjes komen direct van dit toestel */
 const rijL=l=>l.map(e=>[e.c,e.n,e.ic||'mix',e.ml,e.abv,e.t]),solo=c=>/^d\d+$/.test(c||'');
-function avond(c){if(solo(c)){const d=+c.slice(1);return{c,n:{code:c,name:dn(d,{weekday:'long'})+'avond',day:d,end:true,solo:1,f:Cloud.D[d]||null,fv:Cloud.id},P:[{id:Cloud.id,...ikke(),l:rijL(on(d))}]}}
+const soloN=d=>S.nm[d]||dn(d,{weekday:'long'})+'avond';
+function avond(c){if(solo(c)){const d=+c.slice(1);return{c,n:{code:c,name:soloN(d),day:d,end:true,solo:1,p:Cloud.L[d]||null,f:Cloud.D[d]||null,fv:Cloud.id},P:[{id:Cloud.id,...ikke(),l:rijL(on(d))}]}}
   const n=Cloud.N[c];if(!n)return null;const nu=c==S.nu,P=(nu?Cloud.P:Cloud.oud[c]||[]).map(p=>nu&&p.id==Cloud.id?{...p,nick:ikke().nick,kl:S.kl,l:rijL(on(n.day))}:p);return{c,n,P}}
 const las=l=>l.reduce((a,b)=>!a||b[5]>a[5]?b:a,null),telA=l=>l.filter(x=>x[4]>.5).length,telW=l=>l.filter(x=>x[0]=='water').length;
 const obj=x=>({c:String(x[0]),n:String(x[1]),ic:String(x[2]),ml:+x[3]||0,abv:+x[4]||0,t:+x[5]||0});
@@ -174,24 +189,25 @@ function openLink(){const u=linkVr();if(u&&Cloud.tok){history.replaceState(histo
 /* ---------- schermen ---------- */
 let tab='home',sel=today(),mon=0,flt='Alles',find='',D=null,G=null,undo=null,alt=null,SV=null,addDay=null,K=null,wk='week',sseg='wie',ssam='avond',PC=null,MV=null,vanaf='sam',vy=0,avn=12,rs='dr',rw='vrienden',rp='maand',AV=null;
 const NAV=[['home','Home'],['dr','Drankjes'],['sam','Samen'],['game','Spellen'],['stat','Overzicht']];
-const item=e=>`<button data-a="edit" data-v="${esc(e.id)}">${pic(e)}<span class="gr"><b>${esc(e.n)}</b></span><time>${hm(e.t)}</time></button>`;
-const groep=l=>{const g=new Map();for(const e of l){const k=e.c+'|'+e.n;g.has(k)?g.get(k).push(e):g.set(k,[e])}return[...g.values()]};
+const item=e=>`<button data-a="edit" data-v="${esc(e.id)}">${picM(e)}<span class="gr"><b>${esc(e.n)}</b><small>${maatT(e)}</small></span><time>${hm(e.t)}</time></button>`;
+const groep=l=>{const g=new Map();for(const e of l){const k=e.c+'|'+e.n;g.has(k)?g.get(k).push(e):g.set(k,[e])}return[...g.values()]},groepM=l=>{const g=new Map();for(const e of l){const k=e.c+'|'+e.n+'|'+e.ml;g.has(k)?g.get(k).push(e):g.set(k,[e])}return[...g.values()]};
 const laden=h=>`<div aria-busy="true" aria-label="Laden">${h}</div>`,vlak=(h,x='')=>`<div class="sk" style="height:${h}px;${x}"></div>`;
 const regels=n=>`<div class="list">${'<div><span class="sk rond"></span><span class="gr"><span class="sk rg"></span><span class="sk rg k"></span></span></div>'.repeat(n)}</div>`;
 function strook(){const c=actief();if(!c)return '';const a=avond(c),t=a.P.reduce((s,p)=>s+telA(p.l),0);
   return `<button class="live" data-a="tab" data-v="sam"><span><b>${esc(a.n.name)}</b><span class="tags"><span class="tag"><i class="lv"></i>Live</span><span class="tag">${dr(t)}</span></span></span><span class="avs">${a.P.slice(0,4).map(p=>ava(p)).join('')}</span>${UI.next}</button>`}
 const kaartNu=()=>{const c=actief()||(Cloud.mijn||[]).find(k=>Cloud.N[k]?.end);return c||(S.log.length?'d'+day0(Math.max(...S.log.map(e=>e.t))):'')};
 /* de drankjes naast elkaar, elk zo vaak als het gedronken is; bij veel schuiven ze over elkaar */
-function stoet(l,max=18){l=l.filter(x=>x.c!='water');const n=l.reduce((a,x)=>a+x.k,0),f=Math.min(1,max/n);
-  return Kaart.schud(l.flatMap(x=>Array(Math.max(1,Math.round(x.k*f))).fill(x)).slice(0,max),n+3).map(x=>{const c=cat(x.c),k=c?.ph||c?.id,e=!PH[k]&&window.ETIKET[k],q=PH[k]&&!mis.has(k)?window.MATEN?.[k]||.3:e?.375:1;
-    return `<span class="ci" style="--h:${Kaart.hf(q).toFixed(2)};--r:${q}">${PH[k]?img(k):e?fles(e):V(ICO[c?.ic||x.ic]||ICO.mix)}</span>`}).join('')}
-const tel=l=>groep(l).map(g=>({c:g[0].c,n:g[0].n,ic:g[0].ic,abv:g[0].abv,k:g.length}));
+function stoet(l,max=18){l=flessen(l.filter(x=>x.c!='water'));const A=x=>x.V?Math.ceil(x.ml/x.V-1e-6):x.k,n=l.reduce((a,x)=>a+A(x),0),f=Math.min(1,max/n);
+  const R=l.flatMap(x=>{const k=A(x);if(!x.V)return Array(Math.max(1,Math.round(k*f))).fill({x});return Array.from({length:k},(_,i)=>({x,v:i<k-1?1:x.ml/x.V-i,p:i==k-1}))}).sort((a,b)=>!!b.p-!!a.p).slice(0,max);
+  return Kaart.schud(R,n+3).map(({x,v,p})=>{const c=cat(x.c),k=c?.ph||c?.id,e=!PH[k]&&window.ETIKET[k],q=PH[k]&&!mis.has(k)?window.MATEN?.[k]||.3:e?.375:1;
+    return `<span class="ci ${v!=null?'vul':''}" style="--h:${Kaart.hf(q).toFixed(2)};--r:${q}${v!=null?';--v:'+vulP(v):''}">${binn(x)}${v!=null?binn(x):''}${p?`<b class="pil">${x.wijn?WIJNG:SHOTG}${x.k}</b>`:''}</span>`}).join('')}
+const tel=l=>groepM(l).map(g=>({c:g[0].c,n:g[0].n,ic:g[0].ic,abv:g[0].abv,k:g.length,ml:g.reduce((s,e)=>s+e.ml,0)}));
 /* alle afgelopen avonden, samen en alleen, nieuwste eerst */
-function historie(){const G=(Cloud.mijn||[]).map(c=>Cloud.N[c]).filter(n=>n?.end).map(n=>{const s=Cloud.S[n.code]||{d:[],m:[]};return{c:n.code,naam:n.name,dag:n.day,f:n.f,host:n,l:s.d.map(([c,n,ic,abv,k])=>({c,n,ic,abv,k})),ik:s.d.reduce((a,x)=>a+(x[3]>.5?x[5]:0),0),m:s.m}}),had=new Set(G.map(x=>x.dag)),D=new Map();
+function historie(){const G=(Cloud.mijn||[]).map(c=>Cloud.N[c]).filter(n=>n?.end).map(n=>{const s=Cloud.S[n.code]||{d:[],m:[]};return{c:n.code,naam:n.name,dag:n.day,f:n.f,p:n.p,host:n,l:s.d.map(([c,n,ic,abv,k,,ml])=>({c,n,ic,abv,k,ml:(ml||0)*k})),ik:s.d.reduce((a,x)=>a+(x[3]>.5?x[5]:0),0),m:s.m}}),had=new Set(G.map(x=>x.dag)),D=new Map();
   if(actief())had.add(Cloud.N[S.nu].day);for(const e of S.log){const d=day0(e.t);if(d!=today()&&!had.has(d))D.has(d)?D.get(d).push(e):D.set(d,[e])}
-  return[...G,...[...D].map(([d,l])=>({c:'d'+d,naam:dn(d,{weekday:'long'})+'avond',dag:d,f:Cloud.D[d],l:tel(l),m:[]}))].map(x=>({...x,n:x.l.reduce((a,y)=>a+(y.abv>.5?y.k:0),0)})).sort((a,b)=>b.dag-a.dag)}
+  return[...G,...[...D].map(([d,l])=>({c:'d'+d,naam:soloN(d),dag:d,f:Cloud.D[d],p:Cloud.L[d],l:tel(l),m:[]}))].map(x=>({...x,n:x.l.reduce((a,y)=>a+(y.abv>.5?y.k:0),0)})).sort((a,b)=>b.dag-a.dag)}
 const avk=x=>{const T=`<span class="akt">${x.host?hostT(x.host):''}<span class="rs">${datT(x.dag)}</span></span>`,M=x.m.filter(m=>m[0]!=Cloud.id);
-  return `<button class="ak" data-a="oud" data-v="${esc(x.c)}">${x.f?`<span class="af">${foto(x.f)}${T}</span>`:T}${x.l.some(y=>y.c!='water')?`<span class="cr ${x.f?'':'gr0'}">${stoet(x.l)}</span>`:''}<span class="an"><span class="gr"><b>${esc(x.naam)}</b>${tags(tag(dr(x.n),'rood'))}</span>${M.length?`<span class="avs wi">${M.slice(0,3).map(m=>ava({nick:m[1],kl:m[2],f:m[3]})).join('')}${M.length>3?`<span class="av nog">+${M.length-3}</span>`:''}</span>`:''}</span></button>`};
+  return `<button class="ak" data-a="oud" data-v="${esc(x.c)}">${x.f?`<span class="af">${foto(x.f)}${T}</span>`:T}${x.l.some(y=>y.c!='water')?`<span class="cr ${x.f?'':'gr0'}">${stoet(x.l)}</span>`:''}<span class="an"><span class="gr"><b>${esc(x.naam)}</b>${tags(tag(dr(x.n),'rood'),plekT(x.p))}</span>${M.length?`<span class="avs wi">${M.slice(0,3).map(m=>ava({nick:m[1],kl:m[2],f:m[3]})).join('')}${M.length>3?`<span class="av nog">+${M.length-3}</span>`:''}</span>`:''}</span></button>`};
 /* wat er speelt: vrienden, avonden, je week en wat er nieuw is in de app */
 function nieuws(){
   const t0=today(),R=[],g=LS('borrl-gezien')||[],F=Cloud.F,rij=(k,a,v,ic,t,s2,x)=>R.push(`<div data-k="${k}"><button class="gr nw" data-a="${a}" data-v="${esc(v)}">${ic}<span class="gr"><b>${t}</b>${tags(s2)}</span></button>${x?`<button class="ib" data-a="wegn" data-v="${k}" aria-label="Verbergen">${UI.x}</button>`:chev}</div>`);
@@ -214,7 +230,7 @@ function home(){
   return `<div class="pg">${kop}${strook()}
   <button class="nu" data-a="${l.length?'vandaag':'tab'}" data-v="${l.length?'':'dr'}"><span class="gr"><span class="tel" id="tel" data-pop>${n}</span><b>${n==1?'drankje':'drankjes'} vandaag</b>${tags(drukT())}</span><span class="nr">${datT(t0).replace(dk(t0),dn(t0,{weekday:'short',day:'numeric',month:'short'}))}<span class="mini">${l.length?'Bekijken':'Toevoegen'}</span></span></button>
   <div class="sec"><h2>Snel toevoegen${H1.length?inf('huis'):''}</h2><button data-a="tab" data-v="dr">Alle drankjes</button></div>
-  <div class="row snel">${F.map(c=>`<button class="bot ${weg(c.id)?'nt':''}" data-a="quick" data-v="${esc(c.id)}" aria-label="${esc(c.n)} toevoegen">${pic(c)}<span class="nm">${esc(c.n)}</span>${N[c.id]?`<i data-pop>${N[c.id]}</i>`:''}</button>`).join('')}</div>
+  <div class="row snel">${F.map(c=>`<button class="bot ${weg(c.id)?'nt':''}" data-a="quick" data-v="${esc(c.id)}" aria-label="${esc(c.n)} toevoegen">${pic(c)}<span class="nm">${esc(c.n)}${flesV(c)?tag(cap(maatN(c))):''}</span>${N[c.id]?`<i data-pop>${N[c.id]}</i>`:''}</button>`).join('')}</div>
   <button class="wk rk" data-a="rang"><span class="ni">${UI.beker}</span><span class="gr"><b>Ranglijst</b></span>${plek()}${chev}</button>
   <div class="sec"><h2>Nieuws</h2></div>${nieuws()}
   ${vo&&vo.dag>=shift(t0,-14)?`<div class="sec"><h2>Vorige avond</h2><button data-a="alleav">Alle avonden</button></div>${avk(vo)}`:''}
@@ -223,10 +239,10 @@ function home(){
 function plek(){const l=Cloud.R.vriendenmaand?.L.dr,i=l?.findIndex(x=>x.id==Cloud.id);return Cloud.lb&&l?.length>1&&i>=0?tag(`Je staat ${1+l.findIndex(x=>x.n==l[i].n)}e`,'geel'):''}
 /* alles van vandaag, met plus en min */
 function vandaag(){const l=on(today()),spend=l.reduce((s,e)=>s+(e.p||0),0),c=clear();if(!l.length)return shut();SV='van';
-  sheet(`${title('Vandaag')}${tags(tag(dr(l.filter(alc).length),'rood'),l.some(e=>!alc(e))&&tag(l.filter(e=>!alc(e)).length+' zonder alcohol','blauw'),spend&&tag(eur(spend)),drukT())}<div class="list">${groep(l).map(g=>`<div data-k="${esc(g[0].c+g[0].n)}"><button data-a="grp" data-v="${esc(g[0].id)}" class="gr nw">${pic(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${g.length>1?'laatste om ':''}${hm(g[0].t)}</small></span></button><span class="stp"><button data-a="min" data-v="${esc(g[0].id)}" aria-label="Eén ${esc(g[0].n)} minder">−</button><output data-pop>${g.length}</output><button data-a="meer" data-v="${esc(g[0].id)}" aria-label="Nog een ${esc(g[0].n)}">+</button></span></div>`).join('')}</div>${c>Date.now()?`<p class="s">Alcohol uit je bloed rond ${hm(c)}. Dit is een schatting: rijd niet als je gedronken hebt.</p>`:''}<button class="btn l" data-a="kaart" data-v="d${today()}">Kaart maken</button>`,'Vandaag')}
+  sheet(`${title('Vandaag')}${tags(tag(dr(l.filter(alc).length),'rood'),l.some(e=>!alc(e))&&tag(l.filter(e=>!alc(e)).length+' zonder alcohol','blauw'),spend&&tag(eur(spend)),drukT())}<div class="list">${groepM(l).map(g=>`<div data-k="${esc(g[0].c+g[0].n+g[0].ml)}"><button data-a="grp" data-v="${esc(g[0].id)}" class="gr nw">${picM(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${maatT(g[0])}</small></span></button><span class="stp"><button data-a="min" data-v="${esc(g[0].id)}" aria-label="Eén ${esc(g[0].n)} minder">−</button><output data-pop>${g.length}</output><button data-a="meer" data-v="${esc(g[0].id)}" aria-label="Nog een ${esc(g[0].n)}">+</button></span></div>`).join('')}</div>${c>Date.now()?`<p class="s">Alcohol uit je bloed rond ${hm(c)}. Dit is een schatting: rijd niet als je gedronken hebt.</p>`:''}<button class="btn l" data-a="kaart" data-v="d${today()}">Kaart maken</button>`,'Vandaag')}
 
 const starB=c=>`<button class="ib star" data-a="star" data-v="${esc(c.id)}" aria-pressed="${S.fav.includes(c.id)}" aria-label="${esc(c.n)} als favoriet">${UI.star}</button>`;
-const prod=(c,x)=>`<div class="bot ${weg(c.id)?'nt':''}"><button data-a="pick" data-v="${esc(c.id)}">${pic(c)}<span class="nm">${esc(c.n)}${typeof x=='string'?tag(x,'geel'):''}</span></button>${c.los?'':starB(c)}</div>`;
+const prod=(c,x)=>`<div class="bot ${weg(c.id)?'nt':''}"><button data-a="pick" data-v="${esc(c.id)}">${pic(c)}<span class="nm">${esc(c.n)}${typeof x=='string'?tag(x,'geel'):flesV(c)?tag(cap(maatN(c))):''}</span></button>${c.los?'':starB(c)}</div>`;
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function rows(){const q=plain(find.trim()),l=all().filter(c=>q?plain(c.n+' '+c.g).includes(q):flt=='Alles'||(flt=='fav'?S.fav.includes(c.id):c.g==flt));
   if(!l.length)return q?`<p class="emp">Geen drankje gevonden met "${esc(find.trim())}".</p><div class="pad16"><button class="btn full" data-a="own">Zelf toevoegen</button></div>`:'<p class="emp">Tik op de ster bij een drankje om het hier te bewaren.</p>';
@@ -247,9 +263,9 @@ function vrienden(){const F=Cloud.F;
   ${F.naar.length?vouw('naar','Wacht op antwoord',tag(F.naar.length),`<div class="list">${F.naar.map(p=>vrij(p,`<button class="txt" data-a="fnee" data-v="${esc(p.id)}">Intrekken</button>`)).join('')}</div>`):''}`}
 /* ranglijsten: vrienden of iedereen, per soort en periode */
 const RS=[['dr','Drankjes','Meeste drankjes'],['sh','Shotjes','Meeste shotjes'],['av','Avonden uit','Meeste avonden uit'],['wa','Water','Meeste water']];
-const KZ={rs:['Wat tellen we?',RS],rw:['Wie zie je?',[['vrienden','Vrienden'],['alle','Iedereen']]],rp:['Periode',[['week','Laatste 7 dagen','Week'],['maand','Laatste 30 dagen','Maand'],['alles','Alles','Altijd']]]};
+const KZ={kw:['Welke avonden?',[['ik','Van mij'],['vr','Van vrienden'],['alle','Van iedereen']]],rs:['Wat tellen we?',RS],rw:['Wie zie je?',[['vrienden','Vrienden'],['alle','Iedereen']]],rp:['Periode',[['week','Laatste 7 dagen','Week'],['maand','Laatste 30 dagen','Maand'],['alles','Alles','Altijd']]]};
 function rang(){const o=Cloud.R[rw+rp],l=o?.L[rs]||[],n=l.map(x=>1+l.findIndex(y=>y.n==x.n)),ikx=l.findIndex(x=>x.id==Cloud.id),mee=Cloud.lb>=(rw=='alle'?2:1);
-  const rij=i=>{const x=l[i],m=x.id==Cloud.id;return `<div data-k="r${esc(x.id)}" class="${m?'ik':''}"><span class="pl ${n[i]<4?'p'+n[i]:''}">${n[i]}</span>${ava(m?{...ikke(),nick:x.nick}:x)}<span class="gr"><b>${esc(x.nick)}${m?' (jij)':''}</b></span><em>${x.n}</em></div>`};
+  const rij=i=>{const x=l[i],m=x.id==Cloud.id;return `<button data-a="pers" data-v="${esc(x.id)}" class="${m?'ik':''}"><span class="pl ${n[i]<4?'p'+n[i]:''}">${n[i]}</span>${ava(m?{...ikke(),nick:x.nick}:x)}<span class="gr"><b>${esc(x.nick)}${m?' (jij)':''}</b></span><em>${x.n}</em></button>`};
   return `<div class="flt">${kiesB('rs','Soort',RS.find(x=>x[0]==rs)[1])}${kiesB('rw','Wie',KZ.rw[1].find(x=>x[0]==rw)[1])}${kiesB('rp','Periode',KZ.rp[1].find(x=>x[0]==rp)[2])}</div>
   ${mee?'':`<div class="mk"><span class="gr"><b>Doe mee</b><small>${rw=='alle'?'Iedereen in Borrl ziet dan je naam en aantallen.':'Je vrienden zien dan alleen je aantallen.'}</small></span><button class="mini" data-a="rmee" data-v="${rw=='alle'?2:1}">Meedoen</button></div>`}
   ${!o?(Cloud.st=='weg'?'<p class="emp">Je bent offline. De ranglijst komt terug zodra je internet hebt.</p>':laden(regels(5))):l.length?`<div class="list rl">${l.slice(0,50).map((x,i)=>rij(i)).join('')}${ikx>=50?rij(ikx):''}</div>`:`<p class="emp">${rw=='alle'?'Hier staat nog niemand in deze periode.':'Nog niets in deze periode.'}</p>`}
@@ -260,7 +276,7 @@ const huisL=v=>`<div class="list">${v.map(x=>`<div>${pic(x)}<span class="gr"><b>
 const planR=n=>{const mij=(Cloud.mijn||[]).includes(n.code),p=hostVan(n);return `<button data-a="${mij?'oud':'mee'}" data-v="${esc(n.code)}"><span class="ni">${UI.kal}</span><span class="gr"><b>${esc(n.name)}</b>${tags(tag(kort(n.st),'blauw'),p&&n.host!=Cloud.id&&tag('Host: '+esc(p.nick),'geel'))}</span>${mij&&n.host!=Cloud.id?tag('Je gaat','groen'):''}${chev}</button>`};
 const planS=()=>{const l=[...gepland(),...Cloud.open.filter(plan)];return l.length?`<div class="sec"><h2>Gepland</h2></div><div class="list">${l.map(planR).join('')}</div>`:''};
 function planP(a){const n=a.n,h=n.host==Cloud.id,v=n.v||[],P=Cloud.oud[n.code];
-  return `<div class="pg">${kopT(n.name)}<div class="ond">${tags(tag(kort(n.st),'blauw'),hostT(n))}</div>
+  return `<div class="pg">${kopT(n.name)}<div class="ond">${tags(tag(kort(n.st),'blauw'),hostT(n),plekT(n.p))}</div>
   ${rijA(h?[['inv',n.code,UI.sam,'Uitnodigen'],['plan',n.code,UI.kal,'Aanpassen'],['nust',n.code,UI.klok,'Nu starten']]:[['inv',n.code,UI.sam,'Uitnodigen'],['afm',n.code,UI.x,'Afmelden']])}
   <div class="sec"><h2>In huis</h2>${h&&v.length?`<button data-a="plan" data-v="${esc(n.code)}">Aanpassen</button>`:''}</div>${v.length?huisL(v):`<p class="emp">${h?'Zet erbij wat er is, dan staat dat straks vooraan bij iedereen.':'Er staat nog niet bij wat er is.'}</p>${h?`<button class="more" data-a="plan" data-v="${esc(n.code)}">Drankjes toevoegen</button>`:''}`}
   <div class="sec"><h2>Wie er komen</h2>${P?tag(P.length,'paars'):''}</div>${P?`<div class="list">${P.map(p=>`<div>${ava(p)}<span class="gr"><b>${esc(p.nick)}${p.id==Cloud.id?' (jij)':''}</b></span>${p.id==n.host?tag('Host','geel'):''}</div>`).join('')}</div>`:laden(regels(2))}
@@ -275,15 +291,15 @@ function samen(){
   if(PC&&a&&!a.n.solo&&!Cloud.oud[PC]&&PC!=S.nu)return `<div class="pg">${kopT(a.n.name)}<div class="ond">${tags(datT(a.n.day),hostT(a.n))}</div>${laden('<div class="figs">'+vlak(92).repeat(3)+'</div><div style="height:20px"></div>'+vlak(48,'margin:0 16px 12px')+regels(4))}</div>`;
   if(a){const T=a.P.reduce((s,p)=>s+telA(p.l),0),W=a.P.reduce((s,p)=>s+telW(p.l),0);
     const feed=a.P.flatMap(p=>p.l.map(x=>({p,x:obj(x)}))).sort((x,y)=>y.x.t-x.x.t);
-    const pop=Object.values(feed.filter(f=>alc(f.x)).reduce((o,f)=>((o[f.x.c+f.x.n]??={x:f.x,k:0}).k++,o),{})).sort((x,y)=>y.k-x.k).slice(0,9);
+    const pop=Object.values(feed.filter(f=>alc(f.x)).reduce((o,f)=>((o[f.x.c+f.x.n+f.x.ml]??={x:f.x,k:0}).k++,o),{})).sort((x,y)=>y.k-x.k).slice(0,12);
     const zicht=a.n.solo&&sseg=='wie'?'wat':sseg;
-    return `<div class="pg">${kop}${live?`<div class="bar kopn"><h2>${esc(a.n.name)}</h2><button class="mini z" data-a="opt">Opties</button></div>`:kopT(a.n.name)}<div class="ond ${live?'l':''}">${tags(live?liveT:datT(a.n.day),hostT(a.n))}</div>
+    return `<div class="pg">${kop}${live?`<div class="bar kopn"><h2>${esc(a.n.name)}</h2><button class="mini z" data-a="opt">Opties</button></div>`:kopT(a.n.name)}<div class="ond ${live?'l':''}">${tags(live?liveT:datT(a.n.day),hostT(a.n),plekT(a.n.p))}</div>
     ${a.n.f?`<div class="hero"><button class="ah" data-a="fzien" data-v="${esc(c)}" aria-label="Foto van deze avond bekijken">${foto(a.n.f)}</button>${pop.length?`<div class="cr">${stoet(tel(feed.map(f=>f.x)))}</div>`:''}</div>`:pop.length?`<div class="cr cw">${stoet(tel(feed.map(f=>f.x)))}</div>`:''}
-    <div class="figs"><div class="rood"><span class="d" data-pop>${T}</span><small>${T==1?'drankje':'drankjes'}</small></div><div class="blauw"><span class="d" data-pop>${W}</span><small>water</small></div>${a.n.solo?'':`<div class="paars"><span class="d" data-pop>${a.P.length}</span><small>${a.P.length==1?'persoon':'mensen'}</small></div>`}</div>${rijA([live&&['inv','',UI.sam,'Uitnodigen'],!a.n.f&&['fkies',c,UI.foto,'Foto'],feed.length&&['kaart',c,UI.deel,'Kaart maken']])}${live&&a.n.v?.length?vouw('huis','In huis',tag(a.n.v.length,'geel'),`<div class="row snel">${a.n.v.map(x=>`<button class="bot" data-a="pick" data-v="${esc(x.c)}">${pic(x)}<span class="nm">${esc(x.n)}${tag(hoev(x),'geel')}</span></button>`).join('')}</div>${a.n.host==Cloud.id?`<div class="pad16"><button class="txt" data-a="plan" data-v="${esc(c)}">Aanpassen</button></div>`:''}`):live&&a.n.host==Cloud.id?`<div class="pad16"><button class="txt" data-a="plan" data-v="${esc(c)}">Aangeven wat er in huis is</button></div>`:''}<div style="height:20px"></div>
+    <div class="figs"><div class="rood"><span class="d" data-pop>${T}</span><small>${T==1?'drankje':'drankjes'}</small></div><div class="blauw"><span class="d" data-pop>${W}</span><small>water</small></div>${a.n.solo?'':`<div class="paars"><span class="d" data-pop>${a.P.length}</span><small>${a.P.length==1?'persoon':'mensen'}</small></div>`}</div>${rijA([live&&['inv','',UI.sam,'Uitnodigen'],!a.n.f&&['fkies',c,UI.foto,'Foto'],!live&&(a.n.solo||a.n.host==Cloud.id)&&['pas',c,UI.pen,'Aanpassen'],feed.length&&['kaart',c,UI.deel,'Kaart maken']])}${live&&a.n.v?.length?vouw('huis','In huis',tag(a.n.v.length,'geel'),`<div class="row snel">${a.n.v.map(x=>`<button class="bot" data-a="pick" data-v="${esc(x.c)}">${pic(x)}<span class="nm">${esc(x.n)}${tag(hoev(x),'geel')}</span></button>`).join('')}</div>${a.n.host==Cloud.id?`<div class="pad16"><button class="txt" data-a="plan" data-v="${esc(c)}">Aanpassen</button></div>`:''}`):live&&a.n.host==Cloud.id?`<div class="pad16"><button class="txt" data-a="plan" data-v="${esc(c)}">Aangeven wat er in huis is</button></div>`:''}<div style="height:20px"></div>
     ${segm('sseg',[...(a.n.solo?[]:[['wie','Iedereen']]),['wat','Drankjes'],['tijd','Tijdlijn']],zicht)}
     ${zicht=='wie'?`<div class="list">${a.P.map(p=>({p,x:las(p.l)})).sort((x,y)=>(y.x?.[5]||0)-(x.x?.[5]||0)).map(({p,x})=>`<button data-a="mens" data-v="${esc(p.id)}">${ava(p)}<span class="gr"><b>${esc(p.nick)}${p.id==Cloud.id?' (jij)':''}</b></span>${p.weg?tag('Weg'):''}${p.id==a.n.host?tag('Host','geel'):''}<em data-pop>${telA(p.l)}</em>${chev}</button>`).join('')}</div>`
-    :zicht=='wat'?(pop.length?`<div class="shelf">${pop.map(f=>`<div class="bot">${pic(f.x)}<span class="nm">${esc(f.x.n)}</span><i>${f.k}</i></div>`).join('')}</div>`:'<p class="emp">Nog geen drankjes met alcohol.</p>')
-    :`<div class="list">${feed.slice(0,60).map(f=>`<div>${pic(f.x)}<span class="gr"><b>${esc(a.n.solo?f.x.n:f.p.nick)}</b>${a.n.solo?'':`<small>${esc(f.x.n)}</small>`}</span><time>${hm(f.x.t)}</time></div>`).join('')||'<p class="emp">Nog niets gebeurd.</p>'}</div>`}${live?planS():''}</div>`}
+    :zicht=='wat'?(pop.length?`<div class="shelf">${pop.map(f=>`<div class="bot">${picM(f.x)}<span class="nm">${esc(f.x.n)}${maatN(f.x)?tag(cap(maatN(f.x))):''}</span><i>${f.k}</i></div>`).join('')}</div>`:'<p class="emp">Nog geen drankjes met alcohol.</p>')
+    :`<div class="list">${feed.slice(0,60).map(f=>`<div>${picM(f.x)}<span class="gr"><b>${esc(a.n.solo?f.x.n:f.p.nick)}</b><small>${a.n.solo?maatT(f.x):esc(f.x.n)+(maatN(f.x)?', '+maatN(f.x):'')}</small></span><time>${hm(f.x.t)}</time></div>`).join('')||'<p class="emp">Nog niets gebeurd.</p>'}</div>`}${live?planS():''}</div>`}
   if(PC)PC=null;
   const oud=historie().filter(x=>!solo(x.c));
   return `<div class="pg">${kop}<div class="intro" style="padding-top:8px"><p>Start een avond en zie met je vrienden live wat iedereen drinkt.</p>${Cloud.st=='weg'?'<p class="s">Je bent offline. Samen werkt weer zodra je internet hebt.</p>':''}
@@ -300,11 +316,12 @@ function stat(){
     ${top.length?vouw('top','Meest gedronken','',`<div class="list">${top.map(g=>`<div>${pic(g[0])}<b class="gr">${esc(g[0].n)}</b><em>${g.length}</em></div>`).join('')}</div>`):''}
     ${vouw('meer','Meer cijfers','',`<div class="figs"><div class="rood"><span class="d">${pt}</span><small>week ervoor</small></div><div class="groen"><span class="d">${free}</span><small>droge ${free==1?'dag':'dagen'}</small></div>${spend?`<div class="geel"><span class="d eu">${eur(spend)}</span><small>uitgegeven</small></div>`:''}</div>`)}`}
   else if(wk=='avond'){const l=historie();h=l.length?`<div class="aks">${l.slice(0,avn).map(avk).join('')}</div>${l.length>avn?'<button class="more" data-a="avmeer">Meer avonden</button>':''}`:'<p class="emp">Hier komen je avonden, met foto en alles wat je gedronken hebt.</p>'}
+  else if(wk=='kaart')h=KV.html();
   else{const m=new Date(t0);m.setDate(1);m.setMonth(m.getMonth()+mon);const y=m.getFullYear(),mo=m.getMonth(),off=(m.getDay()+6)%7,len=new Date(y,mo+1,0).getDate(),mn=m.toLocaleDateString('nl-NL',{month:'long'}),dl=on(sel);
     h=`<div class="top" style="padding:10px 4px"><button class="ib" data-a="mon" data-v="-1" aria-label="Vorige maand">${UI.back}</button><h2>${cap(mn)} ${y}</h2><button class="ib" data-a="mon" data-v="1" aria-label="Volgende maand" ${mon>=0?'disabled style="opacity:.3"':''}>${UI.next}</button></div>
     <div class="cal">${['ma','di','wo','do','vr','za','zo'].map(x=>`<span class="s">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:len},(_,i)=>{const d=+new Date(y,mo,i+1,6),g=cnt(d);return `<button data-a="day" data-v="${d}" ${d>t0?'disabled':''} aria-pressed="${d==sel}" aria-label="${i+1} ${mn}, ${dr(g)}" class="${!g?'':g>3?'b':'a'}">${i+1}</button>`}).join('')}</div><div class="ond l" style="margin-top:12px">${tags(tag('1 tot 3 drankjes','rood'),tag('4 of meer','vol'))}</div>
     <div class="sec"><h2>${dn(sel,{weekday:'long',day:'numeric',month:'long'})}</h2><button data-a="openday">Toevoegen</button></div><div class="list">${dl.map(item).join('')||'<p class="emp">Niets toegevoegd op deze dag.</p>'}</div>`}
-  return `<div class="pg">${kopP('Overzicht')}${segm('seg',[['week','Week'],['maand','Maand'],['avond','Avonden']],wk)}${h}</div>`}
+  return `<div class="pg ${wk=='kaart'?'kp':''}">${kopP('Overzicht')}${segm('seg',[['week','Week'],['maand','Maand'],['avond','Avonden'],['kaart','Kaart']],wk)}${h}</div>`}
 const wheelIcon=V('<circle cx="24" cy="25" r="21" fill="#fff"/><path d="M24 25V4a21 21 0 0 1 18 10.500zM24 25l18 10.500A21 21 0 0 1 24 46zM24 25L6 35.500a21 21 0 0 1 0-21z" fill="#d42a1a"/><path d="M24 25l18-10.500a21 21 0 0 1 0 21z" fill="#18181b"/><circle cx="24" cy="25" r="5" fill="#18181b"/><path d="M19 0h10l-5 9z" fill="#18181b"/>');
 const bottle='<path d="M20 2h8v13q6 4 6 11v17q0 3-3 3H17q-3 0-3-3V26q0-7 6-11z" fill="#2f6b3a"/><path d="M27 15q7 4 7 11v17q0 3-3 3h-3z" fill="#1f4c28"/><path d="M14 28h20v11H14z" fill="#fff"/><circle cx="24" cy="33.500" r="3.500" fill="#d42a1a"/><path d="M19 1h10v5H19z" fill="#f4c23c"/>';
 const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -331,7 +348,7 @@ function gelijk(o,n){let c=o.firstChild;
     if(!m){o.insertBefore(x,c);continue}
     if(m==c)c=c.nextSibling;else o.insertBefore(m,c);
     if(m.nodeType!=1){if(m.data!=x.data)m.data=x.data;continue}
-    if(m.nodeName=='CANVAS')continue;
+    if(m.nodeName=='CANVAS'||'vast'in m.dataset)continue;
     const pop='pop'in m.dataset&&m.textContent!=x.textContent;
     for(const a of[...m.attributes])if(a.name!='data-ok'&&!x.hasAttribute(a.name))m.removeAttribute(a.name);
     for(const a of x.attributes)if(m.getAttribute(a.name)!=a.value){m.setAttribute(a.name,a.value);if(a.name=='value'&&m.value!=a.value)m.value=a.value}
@@ -354,7 +371,7 @@ function render(keep=true){const p=pg(),nu=tab+'|'+(PC||''),vorig=was;was=nu;
   for(const x of $('main').children)x.hidden=x!=p;
   zet(p,PAGES[tab]());navi();if(!keep)p.scrollTop=0;
   if(nu!=vorig&&!calm){const diep=PC?1:vorig.split('|')[1]?-1:0;p.animate([{opacity:0,transform:diep?`translateX(${diep*36}px)`:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:diep?260:200,easing:'cubic-bezier(.2,.8,.2,1)'})}
-  if(SV=='van')vandaag();laag()}
+  if(SV=='van')vandaag();KV.sync();laag()}
 /* de terugknop van de telefoon sluit eerst wat er openstaat */
 let wacht=false,lt=0;
 const diepte=()=>!$('sheet').hidden||!!G||($('gate').hidden?!!PC||tab!='home':!!$('gate').dataset.w);
@@ -393,7 +410,7 @@ const naamveld=()=>`<label>Naam die vrienden zien<input id="nk" maxlength="20" a
 const wwveld=(id,l,nieuw)=>`<label class="ww">${l}<button type="button" class="txt" data-a="toonww" data-v="${id}">Toon</button><input id="${id}" type="password" minlength="${nieuw?8:1}" maxlength="200" required autocomplete="${nieuw?'new':'current'}-password" ${nieuw?'placeholder="Minstens 8 tekens"':''}></label>`;
 function prof(){SV='prof';const src=Object.entries(PH),f=Cloud.me.f;sheet(`${title('Profiel')}<div class="pf"><button data-a="pfkies" aria-label="Profielfoto kiezen">${ava(ikke(),'g')}<span class="ni">${UI.foto}</span></button><b>${esc(Cloud.me.user)}</b><span><button class="txt" data-a="pfkies">${f?'Andere foto':'Foto toevoegen'}</button>${f?'<button class="txt" data-a="pfweg">Verwijderen</button>':''}</span></div>${naamveld()}
   <h3>Spellen</h3><div style="margin-top:-12px">${sw('snd','Geluid bij spellen','Voor het rad en de bom')}${sw('pts','Punten in plaats van slokken','Spelen zonder drinken')}</div>
-  <h3>Account</h3><p class="s" style="margin-top:-12px">${Cloud.klaar()?'Alles is opgeslagen.':'Nog niet alles is opgeslagen. Dat gebeurt zodra je internet hebt.'}</p><div class="list fl"><button data-a="ww"><span class="gr">Wachtwoord wijzigen</span>${chev}</button><button data-a="copy"><span class="gr">Logboek kopiëren</span>${chev}</button><button data-a="regels" data-v="regels"><span class="gr">Regels en privacy</span>${chev}</button><button data-a="uitlog"><span class="gr">Uitloggen</span></button><button data-a="wegacc"><span class="gr" style="color:var(--link)">Account verwijderen</span></button></div>
+  <h3>Account</h3><p class="s" style="margin-top:-12px">${Cloud.klaar()?'Alles is opgeslagen.':'Nog niet alles is opgeslagen. Dat gebeurt zodra je internet hebt.'}</p><div class="list fl"><button data-a="zicht"><span class="gr">Wie ziet wat</span>${chev}</button><button data-a="pers" data-v="${esc(Cloud.id)}"><span class="gr">Bekijk je profiel</span>${chev}</button><button data-a="ww"><span class="gr">Wachtwoord wijzigen</span>${chev}</button><button data-a="copy"><span class="gr">Logboek kopiëren</span>${chev}</button><button data-a="regels" data-v="regels"><span class="gr">Regels en privacy</span>${chev}</button><button data-a="uitlog"><span class="gr">Uitloggen</span></button><button data-a="wegacc"><span class="gr" style="color:var(--link)">Account verwijderen</span></button></div>
   <p class="s">Is iemand niet wakker te krijgen? Bel 112. Vragen over alcohol: <a style="color:var(--link)" href="https://www.alcoholinfo.nl" target="_blank" rel="noopener">alcoholinfo.nl</a></p>
   <details><summary>Bronnen van de foto's</summary><p class="s">Foto's zijn uitgesneden en verkleind. Merknamen en logo's zijn van hun eigenaren; Borrl is niet aan deze merken verbonden.</p><p class="s" style="margin-top:8px;overflow-wrap:anywhere">${src.filter(x=>x[1][2]).map(([k,f])=>`<a style="color:inherit" href="${esc(f[2])}" target="_blank" rel="noopener">${esc(cat(k)?.n||k)}</a> (${esc(f[1])})`).join(', ')}</p></details>`,'Profiel')}
 /* regels en privacy op één blad */
@@ -407,13 +424,15 @@ const TEKST={regels:[
 ['Denk aan anderen','Zet alleen foto\'s en namen in Borrl van mensen die dat goed vinden.'],
 ['Als het misgaat','Bel 112 als iemand niet wakker te krijgen is, vreemd ademt of blijft overgeven. Laat diegene niet alleen. Vragen over alcohol? Kijk op <a href="https://www.alcoholinfo.nl" target="_blank" rel="noopener">alcoholinfo.nl</a>.']],
 privacy:[
-['Wat Borrl bewaart','Je gebruikersnaam, naam en kleur, je drankjes met tijd en prijs, je vrienden, je avonden en de foto\'s die je toevoegt.'],
+['Wat Borrl bewaart','Je gebruikersnaam, naam en kleur, je drankjes met tijd en prijs, je vrienden, je avonden, en de foto\'s en locaties die je toevoegt.'],
 ['Wat alleen jij ziet','Je hele logboek, je prijzen en de meldingen die je krijgt als je veel drinkt.'],
 ['Wat deelnemers van een avond zien','Je naam, je profielfoto en alles wat je die dag toevoegt, zonder prijzen. De foto bij een gedeelde avond zien alleen de deelnemers.'],
 ['Wat vrienden zien','Je naam, gebruikersnaam en profielfoto, en de avonden die je start of plant.'],
 ['De ranglijst','Daar sta je alleen in als je zelf meedoet. Anderen zien dan je naam en je aantallen. Je kunt altijd stoppen.'],
+['De kaart','Een locatie bij een avond zet je er zelf bij. Die is te zien voor wie bij de avond was. Vrienden of iedereen zien hem alleen als jij dat aanzet. Voor iedereen wordt de plek afgerond op ongeveer een kilometer, en pas na afloop.'],
+['Je profiel','Je kiest zelf of anderen je cijfers zien en welke. Standaard ziet niemand ze.'],
 ['Je wachtwoord en foto\'s','Je wachtwoord zelf wordt nooit verstuurd of bewaard. De locatie van een foto wordt weggehaald.'],
-['Waar het staat','De gegevens staan bij Cloudflare en de app zelf bij GitHub. Er zijn geen advertenties en er wordt niets verkocht.'],
+['Waar het staat','De gegevens staan bij Cloudflare en de app zelf bij GitHub. De kaart komt van OpenFreeMap: die ziet je IP-adres en welk stuk kaart je opent. Zoek je een plek of gebruik je je locatie, dan ziet Photon je IP-adres en die zoekopdracht of plek, maar niet je naam. Er zijn geen advertenties en er wordt niets verkocht.'],
 ['Alles wissen','Verwijder je account bij je profiel. Je gegevens worden dan direct gewist.']]};
 let RT='regels';
 function regelsP(v){RT=v||RT;SV='ask';sheet(`${title('Regels en privacy')}${segm('regels',[['regels','Regels'],['privacy','Privacy']],RT)}<div class="rgl" data-k="${RT}">${TEKST[RT].map(([t,p])=>`<div><h3>${t}</h3><p>${p}</p></div>`).join('')}</div>${Cloud.tok&&!(LS('borrl-regels')||{})[Cloud.id]?'<button class="btn" data-a="akk">Ik ga akkoord</button>':'<button class="btn l" data-a="shut">Sluiten</button>'}`,'Regels en privacy')}
@@ -439,11 +458,57 @@ function avondB(x){AV={naam:dn(today(),{weekday:'long'})+'avond',st:mid(shift(to
 function avondT(){SV='st';const p=AV.plan,c=AV.code,n=c&&Cloud.N[c],live=n&&!plan(n),t=c?'Avond aanpassen':p?'Avond plannen':'Start een avond';
   sheet(`${title(t)}<form id="sf" style="display:grid;gap:16px"><label>Naam van de avond<input id="an" maxlength="30" autocomplete="off" value="${esc(AV.naam)}"></label>
   ${p&&!live?`<label>Wanneer<input id="ast" type="datetime-local" required min="${loc(Date.now())}" max="${loc(Date.now()+182*24*H)}" value="${loc(AV.st)}"></label>`:''}
+  <div class="list"><button type="button" data-a="avpl"><span class="ni">${UI.pin}</span><span class="gr"><b>Locatie</b><small>${AV.p?esc(AV.p[2]||'Gekozen op de kaart'):'Mag leeg blijven'}</small></span>${chev}</button></div>
   <div><h3>Wat is er in huis?</h3><p class="s">${AV.v.length?'Dit staat bij iedereen vooraan.':'Mag leeg blijven. Wat je hier kiest staat bij iedereen vooraan.'}</p></div>
   ${AV.v.length?`<div class="list hl">${AV.v.map((x,i)=>`<div data-k="v${esc(x.c)}">${pic(x)}<span class="gr"><b>${esc(x.n)}</b><select data-e="${i}" aria-label="Verpakking van ${esc(x.n)}">${Object.entries(MV2).map(([k,m])=>`<option value="${k}" ${x.k&&k==x.e?'selected':''}>${cap(m[x.k==1?0:1])}</option>`).join('')}<option value="0" ${x.k?'':'selected'}>Onbeperkt</option></select></span>${x.k?`<span class="stp"><button type="button" data-a="vk" data-v="${i}:-1" aria-label="${x.k==1?esc(x.n)+' weghalen':'Minder '+esc(x.n)}">−</button><output>${x.k}</output><button type="button" data-a="vk" data-v="${i}:1" aria-label="Meer ${esc(x.n)}">+</button></span>`:`<button type="button" class="ib" data-a="vk" data-v="${i}:x" aria-label="${esc(x.n)} weghalen">${UI.x}</button>`}</div>`).join('')}</div>`:''}
   <button type="button" class="btn l" data-a="vkies">${AV.v.length?'Meer drankjes kiezen':'Drankjes kiezen'}</button>
   ${c?'':`<p class="s">Je vrienden kunnen meedoen, en iedereen met de code. ${p?'Pas als de avond begint zien deelnemers wat iedereen drinkt.':'Deelnemers zien je naam en alles wat je vandaag toevoegt, niet wat het kost.'}</p>`}
   <button class="btn">${c?'Opslaan':p?'Plannen':'Starten'}</button></form>`,'Avond')}
+/* naam, locatie en verwijderen, ook na afloop */
+let AP=null;
+function pas(c){const a=avond(c);if(!a)return;AP={c,naam:AP?.c==c?AP.naam:a.n.name};SV='pas';
+  sheet(`${title('Avond aanpassen')}<form id="af" style="display:grid;gap:16px"><label>Naam van de avond<input id="afn" maxlength="30" autocomplete="off" value="${esc(AP.naam)}"></label>
+  <div class="list"><button type="button" data-a="pasp"><span class="ni">${UI.pin}</span><span class="gr"><b>Locatie</b><small>${a.n.p?esc(a.n.p[2]||'Gekozen op de kaart'):'Nog niet gekozen'}</small></span>${chev}</button></div>
+  <button class="btn">Opslaan</button><button type="button" class="txt" style="text-align:center" data-a="vweg" data-v="${esc(c)}">Avond verwijderen</button></form>`,'Avond aanpassen')}
+async function pasOp(){const{c,naam}=AP,n=naam.trim();if(solo(c)){const d=c.slice(1);if(n&&n!=dn(+d,{weekday:'long'})+'avond')S.nm[d]=n;else if(S.nm[d])S.nm[d]='';save()}else await Cloud.doe('/night/edit',{code:c,name:n});AP=null;shut();render();toast('Opgeslagen',0,0,1500)}
+async function avWeg(c){if(solo(c)){const d=+c.slice(1);if(Cloud.D[d])await Cloud.api('/photo/no',{dag:d});if(Cloud.L[d])await Cloud.api('/place',{dag:d});rm(on(d).map(e=>e.id));if(S.nm[d])S.nm[d]='';save();await Cloud.avonden()}else{if(c==S.nu)await Cloud.nu();await Cloud.api('/night/delete',{code:c});delete Cloud.oud[c];await Promise.all([Cloud.samen(),Cloud.avonden()])}
+  AP=null;shut();if(PC)A.weg();else render();toast('Avond verwijderd',0,0,2000)}
+
+/* ---------- kaart ---------- */
+let LIB;const lib=()=>LIB??=new Promise((ok,nee)=>{const v='?v=5.24.2',l=document.createElement('link'),s=document.createElement('script');l.rel='stylesheet';l.href='lib/maplibre.css'+v;s.src='lib/maplibre.js'+v;s.onload=()=>{maplibregl.setWorkerUrl('lib/maplibre-worker.js'+v);ok(maplibregl)};s.onerror=()=>{LIB=null;s.remove();nee(new Error('De kaart kan niet worden geladen. Controleer je internet.'))};document.head.append(l,s)});
+const donker=()=>matchMedia('(prefers-color-scheme:dark)').matches;
+async function landkaart(el,o){const M=await lib();if(!el.isConnected)return null;const m=new M.Map({container:el,style:'https://tiles.openfreemap.org/styles/'+(donker()?'dark':'positron'),attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxZoom:18,center:[5.3,52.2],zoom:6,...o});m.touchZoomRotate.disableRotation();m.on('error',()=>{});return m}
+const BRON='<p class="s bron">© OpenStreetMap, OpenMapTiles, OpenFreeMap</p>';
+const KV={w:'ik',V:null,A:null,t:0,sel:null,m:null,el:null,M:[],C:[],key:'',
+  leeg(){this.V=this.A=this.sel=null;this.t=0;this.w='ik';this.key=this.fw=''},
+  lijst(){if(this.w!='ik')return(this.w=='vr'?this.V:this.A)||[];const c=actief(),n=c&&Cloud.N[c];return[...(n?.p?[{c,naam:n.name,dag:n.day,f:n.f,p:n.p,live:1,host:n}]:[]),...historie().filter(x=>x.p)].map(x=>({...x,id:x.c,mij:1}))},
+  html(){const l=this.lijst(),s=this.sel?.map(i=>l.find(x=>x.id==i)).filter(Boolean)||[],wacht=this.w!='ik'&&!this.V;
+    return `<div class="kb"><div class="kaartv" id="kv" data-vast></div><div class="kt flt">${kiesB('kw','Welke avonden',KZ.kw[1].find(x=>x[0]==this.w)[1])}<button class="kz" data-a="zicht" aria-label="Wie ziet jouw avonden">${UI.oog}</button></div>
+    ${s.length?`<div class="kk"><button class="ib" data-a="kdicht" aria-label="Sluiten">${UI.x}</button>${s.map(x=>`<button class="kr2" data-a="kopen" data-v="${esc(x.id)}">${x.f?`<span class="kf">${foto(x.f)}</span>`:x.h?ava(x.h):`<span class="ni">${UI.pin}</span>`}<span class="gr"><b>${esc(x.naam)}</b>${tags(x.live?liveT:datT(x.dag),x.h?tag('Host: '+esc(x.h.nick),'geel'):'')}</span>${chev}</button>`).join('')}</div>`
+    :!l.length&&!wacht?`<div class="kk leeg"><p><b>${{ik:'Nog geen avonden op de kaart',vr:'Nog geen avonden van vrienden',alle:'Nog geen openbare avonden'}[this.w]}</b></p><p class="s">${this.w=='ik'?'Open een avond, tik op Aanpassen en kies een locatie.':'Je ziet ze zodra iemand ze zichtbaar maakt.'}</p></div>`:''}</div>${BRON}`},
+  async haal(){if(Date.now()-this.t<6e4)return;this.t=Date.now();try{const r=await Cloud.api('/places');for(const x of[...r.V,...r.A])x.naam||=dn(x.dag,{weekday:'long'})+'avond';this.V=r.V;this.A=r.A;if(tab=='stat'&&wk=='kaart'&&!PC)render()}catch(e){this.t=0;if(e.message&&!e.uit)toast(e.message)}},
+  async sync(){const el=$('kv');if(this.el&&this.el!=el){this.m?.remove();this.m=this.el=null;this.M=[];this.key=this.fw=''}if(!el||tab!='stat'||PC)return;
+    if(!this.el){this.el=el;el.classList.add('sk');try{const m=await landkaart(el);if(!m||this.el!=el){m?.remove();return}this.m=m;m.on('load',()=>el.classList.remove('sk'));m.on('moveend',()=>this.groepeer());m.on('click',()=>{if(this.sel){this.sel=null;render()}})}catch(e){this.el=null;el.classList.remove('sk');toast(e.message);return}}
+    if(!this.m)return;this.m.resize();const l=this.lijst(),key=this.w+JSON.stringify(l.map(x=>[x.id,x.p,x.f,x.live]));if(key==this.key)return;const nieuw=this.fw!=this.w;this.key=key;
+    if(nieuw&&l.length){this.fw=this.w;const x=l.map(i=>i.p[1]),y=l.map(i=>i.p[0]);this.m.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{padding:{top:130,bottom:50,left:50,right:50},maxZoom:this.w=='alle'?11:14,animate:false})}this.groepeer(1)},
+  /* wat op het scherm over elkaar valt wordt één speld met een getal */
+  groepeer(moet){const l=this.lijst(),G=[];for(const x of l){const q=this.m.project([x.p[1],x.p[0]]),g=G.find(g=>Math.hypot(g.q.x-q.x,g.q.y-q.y)<46);g?g.l.push(x):G.push({q,l:[x]})}const k=G.map(g=>g.l.map(x=>x.id).join()).join('|');if(k==this.gk&&!moet)return;this.gk=k;this.M.forEach(m=>m.remove());this.C=G;
+    this.M=G.map((g,i)=>{const x=g.l.find(x=>x.live)||g.l[0],e=document.createElement('button');e.className='km'+(x.live?' bz':'');e.dataset.a='km';e.dataset.v=i;e.setAttribute('aria-label',g.l.length>1?g.l.length+' avonden':x.naam);e.innerHTML=`<span>${x.f?foto(x.f):x.h?ava(x.h):x.host?.host&&hostVan(x.host)?ava(hostVan(x.host)):ava(ikke())}</span>${g.l.length>1?`<i>${g.l.length}</i>`:''}`;klaarF(e);return new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat([x.p[1],x.p[0]]).addTo(this.m)})},
+  kies(i){const l=this.C[i]?.l;if(!l)return;const x=l.map(i=>i.p[1]),y=l.map(i=>i.p[0]),b=[[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]];if(b[1][0]-b[0][0]>4e-4||b[1][1]-b[0][1]>4e-4){if(this.m.getZoom()<16)return this.m.fitBounds(b,{padding:80,maxZoom:17})}this.sel=l.map(x=>x.id);render();this.m.easeTo({center:b[0],offset:[0,-60]})}};
+/* plaats of adres zoeken, of de naam bij een punt */
+async function zoekPlek(z,lat,lon){const om=lat!=null,u=z?'api/?limit=6&q='+encodeURIComponent(z)+(om?`&lat=${lat.toFixed(1)}&lon=${lon.toFixed(1)}`:''):`reverse?limit=1&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
+  const r=await fetch('https://photon.komoot.io/'+u,{signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(!Array.isArray(r?.features))throw new Error('Zoeken lukt nu niet. Schuif de kaart zelf naar de plek.');const gezien=new Set();
+  return r.features.filter(f=>Array.isArray(f.geometry?.coordinates)).map(({geometry:{coordinates:[x,y]},properties:p})=>{const st=[p.street,p.housenumber].filter(Boolean).join(' '),n=String(p.name||st||p.city||'Plek').slice(0,60),s=[...new Set([p.name?st:'',p.city||p.county,p.country])].filter(v=>v&&v!=n).join(', ');return{n,s,lat:+y,lon:+x}}).filter(p=>{const k=p.n+'|'+p.s;return!gezien.has(k)&&gezien.add(k)})}
+/* locatie kiezen: schuif de kaart onder de speld */
+let PL=null;
+async function plekS(p,klaar,terug){PL={p,naam:p?.[2]||'',klaar,terug,res:null,m:null};plekT2();const el=$('pkv'),q=PL;try{const l=p||KV.lijst()[0]?.p,m=await landkaart(el,l?{center:[l[1],l[0]],zoom:p?15:11}:{});if(PL!=q){m?.remove();return}q.m=m;m?.on('load',()=>el.classList.remove('sk'))}catch(e){toast(e.message)}}
+function plekT2(){SV='plek';sheet(`${title('Locatie')}<form id="zf" class="code"><input id="plz" type="search" maxlength="80" placeholder="Zoek een plaats of adres" aria-label="Zoek een plaats of adres" autocomplete="off" enterkeyhint="search"><button class="btn">Zoek</button></form>
+  <div class="pkb"><div class="kaartv sk" id="pkv" data-vast></div><span class="pn">${V('<path d="M24 46s15-15 15-27a15 15 0 0 0-30 0c0 12 15 27 15 27z" fill="#d42a1a" stroke="#fff" stroke-width="2.500"/><circle cx="24" cy="19" r="5.500" fill="#fff"/>')}</span><button class="hr" data-a="hier" aria-label="Mijn locatie gebruiken">${UI.hier}</button>
+  ${PL.res?`<div class="zr">${PL.res.length?PL.res.map((r,i)=>`<button data-a="zk" data-v="${i}"><b>${esc(r.n)}</b><small>${esc(r.s)}</small></button>`).join(''):'<p class="emp">Niets gevonden.</p>'}</div>`:''}</div>
+  ${BRON}<label>Naam van de plek<input id="pln" maxlength="60" autocomplete="off" placeholder="Mag leeg blijven" value="${esc(PL.naam)}"></label>
+  <p class="s">${Cloud.kz?'Je '+(Cloud.kz>1?'avonden staan voor iedereen':'vrienden zien je avonden')+' op de kaart.':'Alleen wie bij de avond is ziet deze plek.'} <button type="button" class="lnk" data-a="zicht">Aanpassen</button></p>
+  <button class="btn" data-a="plok">Opslaan</button>${PL.p?'<button class="txt" style="text-align:center" data-a="plweg">Locatie weghalen</button>':''}`,'Locatie')}
+const plekKlaar=async p=>{const q=PL;await q.klaar(p);q.m?.remove();PL=null};
 /* drankjes aantikken voor de lijst */
 let vz='';
 const EH={'Bier':['krat',1],'Speciaalbier':['krat',1],'Blikjes en mix':['blik',6],'Shotjes':['fles',1],'Sterke drank':['fles',1],'Wijn en bubbels':['fles',2],'Cocktails en mixdrank':['stuk',0],'Alcoholvrij':['fles',0]};
@@ -452,14 +517,29 @@ function vkies(){SV='vk';sheet(`<div class="top vt"><h2>Wat is er in huis?</h2><
 function meedoen(n){SV='st';const p=plan(n);sheet(`${title(esc(n.name))}${tags(p?tag(kort(n.st),'blauw'):liveT,hostT(n))}${n.v?.length?`<div><h3 style="margin-bottom:8px">In huis</h3>${huisL(n.v)}</div>`:''}${p?'<p class="s">Vanaf dan zien deelnemers je naam en alles wat je die dag toevoegt, niet wat het kost.</p>':deel}${!p&&actief()?'<p class="s">Je verlaat dan de avond waar je nu in zit.</p>':''}<button class="btn" data-a="mee2" data-v="${esc(n.code)}">${p?'Aanmelden':'Meedoen'}</button>`,'Meedoen')}
 async function zoek(c){try{const{n}=await Cloud.api('/night/find',{code:c});n.code==actief()?A.tab('sam'):(Cloud.mijn||[]).includes(n.code)&&plan(n)?A.oud(n.code):meedoen(n)}catch(e){toast(e.message)}}
 function inv(v){SV='inv';const c=v||actief();sheet(`${title('Uitnodigen')}<div><p class="s" style="text-align:center">Code</p><p class="big">${c}</p></div><button class="btn" data-a="cpl" data-v="${c}">Link delen</button><p class="s">Je vrienden in Borrl zien deze avond vanzelf bij Samen.</p>`,'Uitnodigen')}
-function opt(){const c=actief(),n=Cloud.N[c];SV='opt';sheet(`${title(esc(n.name))}<div class="list fl"><button data-a="prof"><span class="gr">Je naam en kleur</span>${chev}</button>${n.host==Cloud.id?`<button data-a="plan" data-v="${c}"><span class="gr">Naam en wat er in huis is</span>${chev}</button>`:''}<button data-a="plan"><span class="gr">Nieuwe avond plannen</span>${chev}</button><button data-a="leave"><span class="gr">Avond verlaten</span></button>${n.host==Cloud.id?'<button data-a="end"><span class="gr" style="color:var(--link)">Avond beëindigen voor iedereen</span></button>':''}</div>`,'Opties')}
+function opt(){const c=actief(),n=Cloud.N[c];SV='opt';sheet(`${title(esc(n.name))}<div class="list fl"><button data-a="prof"><span class="gr">Je naam en kleur</span>${chev}</button>${n.host==Cloud.id?`<button data-a="plan" data-v="${c}"><span class="gr">Naam, locatie en wat er in huis is</span>${chev}</button>`:''}<button data-a="plan"><span class="gr">Nieuwe avond plannen</span>${chev}</button><button data-a="leave"><span class="gr">Avond verlaten</span></button>${n.host==Cloud.id?'<button data-a="end"><span class="gr" style="color:var(--link)">Avond beëindigen voor iedereen</span></button><button data-a="vweg" data-v="'+c+'"><span class="gr" style="color:var(--link)">Avond verwijderen</span></button>':''}</div>`,'Opties')}
 const vraagV=async q=>{const r=await Cloud.doe('/friend',q);if(SV=='mens')mens(MV);toast(r.vriend?'Je bent nu vrienden met '+r.nick:'Verzoek verstuurd naar '+r.nick,0,0,3000)};
-function vriend(id){const p=Cloud.F.ja.find(p=>p.id==id);if(!p)return;const n=Cloud.open.find(n=>n.host==id);SV='ask';sheet(`<div class="top">${ava(p,'g')}<button class="ib" style="align-self:start" data-a="shut" aria-label="Sluiten">${UI.x}</button></div><div><h1>${esc(p.nick)}</h1><p class="s">${esc(p.user)}</p></div>${n?`<button class="btn" data-a="mee" data-v="${esc(n.code)}">Meedoen met ${esc(n.name)}</button>`:''}<button class="btn l" data-a="fweg" data-v="${esc(id)}">Vriend verwijderen</button>`,'Vriend')}
+let PE=null;
+/* profiel van iemand; cijfers alleen als diegene dat aan heeft gezet */
+async function persoon(id){PE={id,d:PE?.id==id?PE.d:null};persT();try{const d=await Cloud.api('/person?id='+encodeURIComponent(id));if(PE?.id!=id||SV!='pers')return;PE.d=d;persT()}catch(e){if(PE?.id!=id||SV!='pers'||e.uit)return;PE.fout=1;persT();if(e.message)toast(e.message)}}
+function persT(){const{id,d,fout}=PE,ik=id==Cloud.id,P=[...Cloud.F.ja,...Cloud.F.van,...Cloud.ken,...Cloud.P,...(Cloud.oud[PC]||[]),...(Cloud.R[rw+rp]?.L[rs]||[]),...(KV.V||[]).map(x=>x.h),...(KV.A||[]).map(x=>x.h)],p=ik?ikke():d||P.find(p=>p.id==id)||{nick:''},n=Cloud.open.find(n=>n.host==id&&!plan(n)),C=d?.C||{};SV='pers';
+  const t=[C.dr!=null&&['rood',C.dr,C.dr==1?'drankje in 30 dagen':'drankjes in 30 dagen'],C.av!=null&&['blauw',C.av,C.av==1?'avond uit':'avonden uit'],C.vr!=null&&['paars',C.vr,C.vr==1?'vriend':'vrienden'],d?.samen>0&&['groen',d.samen,d.samen==1?'avond samen':'avonden samen']].filter(Boolean);
+  sheet(`<div class="top"><span class="ib"></span><button class="ib" data-a="shut" aria-label="Sluiten">${UI.x}</button></div><div class="pf pers">${ava(p,'g')}<h1>${esc(p.nick)}</h1>${tags(d?.user&&tag('@'+esc(d.user)),d?.vriend&&tag('Vriend','groen'),d?.sinds&&tag('Sinds '+new Date(d.sinds).toLocaleDateString('nl-NL',{month:'short',year:'numeric'}),'blauw'))}</div>
+  ${!d&&!fout?laden(vlak(92)+'<div style="height:10px"></div>'+vlak(92)):''}${t.length?`<div class="figs pr">${t.map(([k,v,l])=>`<div class="${k}"><span class="d">${v}</span><small>${l}</small></div>`).join('')}</div>`:''}
+  ${C.top?`<div class="list"><div>${pic(C.top)}<span class="gr"><small>Drinkt het vaakst</small><b>${esc(C.top.n)}</b></span></div></div>`:''}
+  ${d&&!Object.keys(C).length?`<p class="s" style="text-align:center">${ik?'Je laat nog geen cijfers zien.':esc(p.nick)+' laat geen cijfers zien.'}</p>`:''}
+  ${ik?`${d&&!Cloud.pz?'<p class="s" style="text-align:center">Alleen jij ziet dit nu.</p>':''}<button class="btn l" data-a="zicht">Wie ziet wat</button>`:`${n?`<button class="btn" data-a="mee" data-v="${esc(n.code)}">Meedoen met ${esc(n.name)}</button>`:''}${d?.gevraagd&&!d.vriend?'<p class="s" style="text-align:center">Je verzoek is verstuurd.</p>':d?.kan&&!d.vriend?`<button class="btn" data-a="vid" data-v="${esc(id)}">Vriend toevoegen</button>`:''}${d?.vriend?`<button class="txt" style="text-align:center" data-a="fweg" data-v="${esc(id)}">Vriend verwijderen</button>`:''}`}`,'Profiel bekijken')}
+const vriend=persoon;
+/* alles wat je kunt laten zien op één plek */
+function zicht(){SV='zicht';const rij=(k,t,s='')=>`<div><h3>${t}</h3>${segm('zv',[[k+':0','Niemand'],[k+':1','Vrienden'],[k+':2','Iedereen']],k+':'+Cloud[k])}${s?`<p class="s">${s}</p>`:''}</div>`;
+  sheet(`${title('Wie ziet wat')}<div class="zv">${rij('lb','Je plek in de ranglijst')}${rij('kz','Je avonden op de kaart',Cloud.kz==2?'Vrienden zien de precieze plek. Anderen zien alleen afgelopen avonden, op ongeveer een kilometer nauwkeurig.':Cloud.kz?'Vrienden zien de precieze plek, ook als een avond bezig is.':'Wie bij de avond was ziet de plek altijd.')}${rij('pz','Cijfers op je profiel')}
+  ${Cloud.pz?`<div class="chips">${[[1,'Drankjes'],[2,'Avonden uit'],[4,'Meest gedronken'],[8,'Aantal vrienden']].map(([b,t])=>`<button class="chip" data-a="zw" data-v="${b}" aria-pressed="${!!(Cloud.pw&b)}">${t}</button>`).join('')}</div>`:''}</div><button class="btn l" data-a="pers" data-v="${esc(Cloud.id)}">Bekijk je profiel</button>`,'Wie ziet wat')}
+const zetZ=(k,v)=>{const o=Cloud[k];if(o==v)return;Cloud[k]=v;zicht();if(k=='lb')Cloud.R={};Cloud.api('/visible',{[k]:v}).then(()=>{if(k=='lb')haalR();return Cloud.samen()}).then(()=>{if(SV=='zicht')zicht();Cloud.draw()}).catch(e=>{if(!e.uit){Cloud[k]=o;if(SV=='zicht')zicht();if(e.message)toast(e.message)}})};
 function ww(){SV='ask';sheet(`${title('Wachtwoord wijzigen')}<form id="wf" style="display:grid;gap:16px"><input type="text" value="${esc(Cloud.me.user)}" autocomplete="username" hidden>${wwveld('w0','Huidig wachtwoord')}${wwveld('w1','Nieuw wachtwoord',1)}<p class="s">Je andere toestellen worden uitgelogd en je krijgt een nieuwe herstelcode.</p><button class="btn">Wijzigen</button></form>`,'Wachtwoord wijzigen')}
 function wegacc(){SV='ask';sheet(`${title('Account verwijderen')}<form id="xf" style="display:grid;gap:16px"><p>Je logboek, vrienden en avonden worden direct gewist. Dit kun je niet terugdraaien.</p><input type="text" value="${esc(Cloud.me.user)}" autocomplete="username" hidden>${wwveld('w2','Wachtwoord')}<button class="btn">Definitief verwijderen</button></form>`,'Account verwijderen')}
 function mens(id){const a=avond(PC||actief()),p=a?.P.find(p=>p.id==id);if(!p)return;MV=id;const l=p.l.map(obj).sort((x,y)=>y.t-x.t);SV='mens';
-  sheet(`<div class="top">${ava(p,'g')}<button class="ib" style="align-self:start" data-a="shut" aria-label="Sluiten">${UI.x}</button></div><div><h1>${esc(p.nick)}</h1><div style="margin-top:8px">${tags(tag(dr(telA(p.l)),'rood'),tag(telW(p.l)+' water','blauw'),p.id==a.n.host&&tag('Host','geel'))}</div></div>${Cloud.ken.some(k=>k.id==id)?`<button class="btn" data-a="vid" data-v="${esc(id)}">Vriend toevoegen</button>`:''}<div class="list">${groep(l).map(g=>`<div>${pic(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${g.length>1?'laatste om ':''}${hm(g[0].t)}</small></span><em>${g.length}</em></div>`).join('')||'<p class="emp">Nog niets gedronken.</p>'}</div>`,'Deelnemer')}
-function grp(id){const e=S.log.find(e=>e.id==id);if(!e)return;const l=on(day0(e.t)).filter(x=>x.c==e.c&&x.n==e.n);if(l.length==1)return A.edit(id);SV='grp';sheet(`${title(esc(e.n))}<div class="list">${l.map(item).join('')}</div>`,'Aanpassen')}
+  sheet(`<div class="top">${ava(p,'g')}<button class="ib" style="align-self:start" data-a="shut" aria-label="Sluiten">${UI.x}</button></div><div><h1>${esc(p.nick)}</h1><div style="margin-top:8px">${tags(tag(dr(telA(p.l)),'rood'),tag(telW(p.l)+' water','blauw'),p.id==a.n.host&&tag('Host','geel'))}</div></div>${Cloud.ken.some(k=>k.id==id)?`<button class="btn" data-a="vid" data-v="${esc(id)}">Vriend toevoegen</button>`:''}<button class="btn l" data-a="pers" data-v="${esc(id)}">Profiel bekijken</button><div class="list">${groepM(l).map(g=>`<div>${picM(g[0])}<span class="gr"><b>${esc(g[0].n)}</b><small>${maatT(g[0])}</small></span><em>${g.length}</em></div>`).join('')||'<p class="emp">Nog niets gedronken.</p>'}</div>`,'Deelnemer')}
+function grp(id){const e=S.log.find(e=>e.id==id);if(!e)return;const l=on(day0(e.t)).filter(x=>x.c==e.c&&x.n==e.n&&x.ml==e.ml);if(l.length==1)return A.edit(id);SV='grp';sheet(`${title(esc(e.n))}<div class="list">${l.map(item).join('')}</div>`,'Aanpassen')}
 
 /* ---------- kaart om te delen ---------- */
 function bron(v){const a=v&&avond(v);return a&&a.P.some(p=>p.l.length)?{naam:a.n.name,dag:a.n.day,P:a.P,f:a.n.f}:null}
@@ -467,7 +547,7 @@ const svgSrc=h=>{const b=h.match(/viewBox="([^"]+)"/)[1].split(' ');return 'data
 const bronF=x=>{const c=cat(x.c),k=c?.ph||c?.id,t=svgSrc(window.ETIKET[k]?fles(window.ETIKET[k]):V(ICO[c?.ic||x.ic]||ICO.mix));return{src:PH[k]&&!mis.has(k)?src(k):t,alt:t}};
 function gegevens(){const{b}=K,P=b.P.length<2?b.P:K.ik?b.P.filter(p=>p.id==Cloud.id):b.P,l=P.flatMap(p=>p.l.map(obj)),t=l.map(x=>x.t).filter(Boolean),a=t.length?hm(Math.min(...t)):'',z=t.length?hm(Math.max(...t)):'';
   return{...K,naam:b.naam,datum:dn(b.dag),tijd:a==z?a:a+' tot '+z,totaal:l.filter(alc).length,water:l.filter(x=>x.c=='water').length,mensen:P.length,namen:K.namen&&!K.ik&&b.P.length>1?b.P.map(p=>p.nick):[],
-    top:groep(l.filter(x=>x.c!='water')).sort((x,y)=>y.length-x.length).map(g=>({n:g[0].n,k:g.length,...bronF(g[0])}))}}
+    top:flessen(tel(l.filter(x=>x.c!='water'))).sort((x,y)=>y.k-x.k).map(t=>({n:t.n+(t.V?t.wijn?', glas':', shotje':''),k:t.k,V:t.V,ml:t.ml,wijn:t.wijn,...bronF(t)}))}}
 let kn=0,kb=null;
 const kan=()=>{try{return!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
 function kaart(){SV='kaart';const keus=(k,l)=>`<div class="segm">${l.map(([v,t])=>`<button data-a="ks" data-v="${k}:${v}" aria-pressed="${(k=='wie'?K.ik?'ik':K.namen?'namen':'alle':K[k])==v}">${t}</button>`).join('')}</div>`,meer=K.b.P.length>1,d=kan();
@@ -505,11 +585,17 @@ const rm=ids=>{S.log=S.log.filter(e=>!ids.includes(e.id));S.del=[...S.del,...ids
 function put(es,stil){
   const w=day0(es[0].t)!=today();S.log.push(...es);save();redo();buzz(15);if(!w&&es.some(alc))grens(es[0].id);if(stil)return;
   const ids=es.map(e=>e.id);
-  toast(`${es.length>1?es.length+'× ':''}${es[0].n} toegevoegd${w?' op '+dn(day0(es[0].t),{day:'numeric',month:'short'}):''}`,'Ongedaan',()=>{rm(ids);save();redo();$('toast').hidden=true},4500,es.length==1?'Aanpassen':'',()=>{$('toast').hidden=true;A.edit(ids[0])})}
+  toast(`${es.length>1?es.length+'× ':''}${es[0].n}${maatN(es[0])?' ('+maatN(es[0])+')':''} toegevoegd${w?' op '+dn(day0(es[0].t),{day:'numeric',month:'short'}):''}`,'Ongedaan',()=>{rm(ids);save();redo();$('toast').hidden=true},4500,es.length==1?'Aanpassen':'',()=>{$('toast').hidden=true;A.edit(ids[0])})}
 const dayT=()=>addDay&&addDay!=today()?addDay+15*H:null;
+const plekAv=c=>async p=>{const b={...(solo(c)?{dag:+c.slice(1)}:{code:c}),...(p?{lat:p[0],lon:p[1],naam:p[2]}:{})};await Cloud.api('/place',b);await(solo(c)?Cloud.avonden():Cloud.samen());render();pas(c);toast(p?'Locatie opgeslagen':'Locatie weggehaald',0,0,1800)};
 const A={
+pas:v=>{AP=null;pas(v)},pasp:()=>{const c=AP.c;plekS(avond(c).n.p,plekAv(c),()=>pas(c))},vweg:v=>solo(v)?ask('Avond verwijderen?','Alles wat je deze avond hebt toegevoegd wordt gewist, met de foto. Dit kun je niet terugdraaien.','Verwijderen','vweg2',v):ask('Avond verwijderen?','De avond verdwijnt voor iedereen, met de foto en de locatie. Dit kun je niet terugdraaien. Ieders drankjes blijven in het eigen logboek staan.','Verwijderen','vweg2',v),vweg2:(v,b)=>actie(b,()=>avWeg(v)),
+avpl:()=>plekS(AV.p,async p=>{AV.p=p;AV.pn=1;avondT()},()=>avondT()),plok:(v,b)=>actie(b,async()=>{const m=PL.m;if(!m)throw new Error('De kaart is nog niet geladen');if(m.getZoom()<10)throw new Error('Zoek een plek of zoom verder in');const c=m.getCenter();await plekKlaar([+c.lat.toFixed(5),+c.wrap().lng.toFixed(5),PL.naam.trim()])}),plweg:(v,b)=>actie(b,()=>plekKlaar(null)),
+zk:v=>{const r=PL.res[v];PL.res=null;PL.naam=r.n;PL.m?.jumpTo({center:[r.lon,r.lat],zoom:16});plekT2()},
+hier:(v,b)=>{const q=PL;if(!navigator.geolocation)return toast('Je locatie is hier niet beschikbaar');b.disabled=true;navigator.geolocation.getCurrentPosition(async g=>{b.disabled=false;if(PL!=q)return;const{latitude:a,longitude:o}=g.coords;q.m?.jumpTo({center:[o,a],zoom:16});const r=await zoekPlek("",a,o).catch(()=>null);if(PL==q&&SV=='plek'&&r?.[0]&&!q.naam){q.naam=r[0].n;plekT2()}},()=>{b.disabled=false;toast('Geef toegang tot je locatie, of zoek de plek zelf')},{enableHighAccuracy:true,timeout:12000,maximumAge:6e4})},
+km:v=>KV.kies(+v),kdicht:()=>{KV.sel=null;render()},kopen:v=>{const x=KV.lijst().find(x=>x.id==v);if(!x)return;if(x.mij)return x.c==actief()?A.tab('sam'):A.oud(x.c);if(x.live&&Cloud.N[x.id])return A.mee(x.id);persoon(x.h.id)},kw:v=>{KV.w=v;KV.sel=null;KV.fw='';shut();render();if(v!='ik')KV.haal()},
 tab:v=>{if(v==tab&&!PC&&pg().scrollTop>0){pg().scrollTo({top:0,behavior:'smooth'});return}tab=v;sel=today();mon=0;addDay=null;find='';PC=null;ssam=v=='sam'&&!actief()&&Cloud.F.van.length?'vriend':'avond';if(v=='dr')flt='Alles';render(false)},
-openday:()=>{const d=sel;tab='dr';find='';flt='Alles';addDay=d==today()?null:d;render(false)},nu:()=>{addDay=null;render()},shut:()=>{const p=SV;if(p=='vk')return avondT();shut();if(p=='pl')G?.re?.();if(p=='prof'&&!G)render()},prof,
+openday:()=>{const d=sel;tab='dr';find='';flt='Alles';addDay=d==today()?null:d;render(false)},nu:()=>{addDay=null;render()},shut:()=>{const p=SV;if(p=='vk')return avondT();if(PL){const q=PL;PL=null;q.m?.remove();if(p=='plek')return q.terug()}shut();if(p=='pl')G?.re?.();if(p=='prof'&&!G)render()},prof,
 flt:v=>{flt=v;find='';$('find').value='';$('rows').innerHTML=rows();klaarF($('rows'));const x=$('fl').scrollLeft;$('fl').innerHTML=chipsF();$('fl').scrollLeft=x;const c=$('fl').querySelector('[aria-pressed=true]');if(c){c.focus({preventScroll:true});$('fl').scrollLeft=c.offsetLeft-$('fl').offsetLeft-60}pg().scrollTop=0},
 star:(v,el)=>{const i=S.fav.indexOf(v),o=i<0;o?S.fav.push(v):S.fav.splice(i,1);save();
   document.querySelectorAll('.star').forEach(b=>{if(b.dataset.v==v)b.setAttribute('aria-pressed',o)});if($('stx'))$('stx').textContent=o?'In je favorieten':'Bewaar als favoriet';if(tab=='home')render();toast(cat(v).n+(o?' staat nu bij je favorieten':' is geen favoriet meer'),0,0,1800)},
@@ -530,20 +616,20 @@ savd:()=>{const n=(D.n||'').trim()||'Eigen drankje',{q,own,ps,id,open,...e}=D;e.
 rmown:()=>{const i=D.c;S.own=S.own.filter(c=>c.id!=i);S.fav=S.fav.filter(x=>x!=i);save();shut();render()},
 del:()=>{const i=D.id;shut();A.min(i)},
 tbtn:()=>undo?.(),tbtn2:()=>alt?.(),
-seg:v=>{wk=v;render(false)},sseg:v=>{sseg=v;render()},
+seg:v=>{wk=v;KV.sel=null;render(false);if(v=='kaart'&&KV.w!='ik')KV.haal()},sseg:v=>{sseg=v;render()},
 day:v=>{sel=+v;wk='maand';const m=new Date(sel),n=new Date(today());mon=(m.getFullYear()-n.getFullYear())*12+m.getMonth()-n.getMonth();render()},
 mon:v=>{mon=Math.min(0,mon+ +v);render()},
-start:start_,plan:v=>{const n=v&&Cloud.N[v];avondB(n?{code:v,plan:1,naam:n.name,st:n.st||Date.now(),v:(n.v||[]).map(x=>({...x}))}:{plan:1,naam:''})},
+start:start_,plan:v=>{const n=v&&Cloud.N[v];avondB(n?{code:v,plan:1,naam:n.name,st:n.st||Date.now(),v:(n.v||[]).map(x=>({...x})),p:n.p||null}:{plan:1,naam:''})},
 vkies:()=>{vz='';vkies()},vklaar:()=>avondT(),vt:v=>{const i=AV.v.findIndex(x=>x.c==v);if(i>=0)AV.v.splice(i,1);else if(AV.v.length<40){const c=cat(v),[e,k]=EH[c.g]||['fles',1];AV.v.push({c:c.id,n:c.n,ic:c.ic,ml:c.ml,abv:c.abv,k,e})}zet($('vr'),vrijen())},
 vk:v=>{const[i,d]=v.split(':'),x=AV.v[i];if(d!='x')x.k=Math.min(99,x.k+ +d);if(d=='x'||x.k<1)AV.v.splice(i,1);avondT()},
 nust:v=>ask('Nu starten?','De avond begint dan meteen voor iedereen die zich heeft aangemeld.','Starten','nust2',v),nust2:(v,b)=>actie(b,async()=>{await Cloud.nu();const n=Cloud.N[v];await Cloud.doe('/night/edit',{code:v,name:n.name,day:today(),start:null});shut();PC=null;tab='sam';ssam='avond';sseg='wie';render(false)}),
 afm:v=>ask('Afmelden?','Je staat dan niet meer op de lijst van deze avond.','Afmelden','afm2',v),afm2:(v,b)=>actie(b,async()=>{await Cloud.doe('/night/leave',{code:v});shut();if(PC)A.weg()}),
 annu:v=>ask('Avond annuleren?','De avond verdwijnt voor iedereen die zich heeft aangemeld.','Avond annuleren','annu2',v),annu2:(v,b)=>actie(b,async()=>{await Cloud.doe('/night/end',{code:v});shut();if(PC)A.weg()}),
-rang:()=>{A.tab('sam');A.ssam('rang')},rs:v=>{rs=v;shut();render()},rw:v=>{rw=v;shut();render();haalR()},rp:v=>{rp=v;shut();render();haalR()},kiesl:v=>{SV='ask';const[t,l]=KZ[v],nu={rs,rw,rp}[v];sheet(`${title(t)}<div class="list">${l.map(([k,n])=>`<button data-a="${v}" data-v="${k}" aria-pressed="${k==nu}"><span class="gr"><b>${n}</b></span>${k==nu?`<span class="chev" style="color:var(--link)">${UI.ok}</span>`:''}</button>`).join('')}</div>`,t)},
+rang:()=>{A.tab('sam');A.ssam('rang')},rs:v=>{rs=v;shut();render()},rw:v=>{rw=v;shut();render();haalR()},rp:v=>{rp=v;shut();render();haalR()},kiesl:v=>{SV='ask';const[t,l]=KZ[v],nu={rs,rw,rp,kw:KV.w}[v];sheet(`${title(t)}<div class="list">${l.map(([k,n])=>`<button data-a="${v}" data-v="${k}" aria-pressed="${k==nu}"><span class="gr"><b>${n}</b></span>${k==nu?`<span class="chev" style="color:var(--link)">${UI.ok}</span>`:''}</button>`).join('')}</div>`,t)},
 vouw:v=>{OP.has(v)?OP.delete(v):OP.add(v);render()},uitleg:v=>{SV='ask';sheet(`${title('Wat er in huis is')}<p>Wat er vanavond is staat vooraan. Doorzichtige drankjes staan niet op de lijst van deze avond, maar je kunt ze wel toevoegen.</p>`,'Uitleg')},
 rmee:(v,b)=>actie(b,async()=>{await Cloud.api('/ranks/join',{lb:+v});Cloud.lb=+v;if(SV)shut();Cloud.R={};render();await Cloud.samen();await Cloud.rang(rw,rp,1);render()}),
 rhoe:()=>{SV='ask';sheet(`${title('Zo tellen we')}<div style="display:grid;gap:12px"><p>Per avond tellen hooguit 15 drankjes, 6 shotjes en 8 keer water mee. Per uur zijn dat er 5, 3 en 3. In je eigen logboek blijft gewoon alles staan.</p><p>Een drankje telt als je het binnen twee dagen toevoegt.</p><p>Een avond uit telt als je samen met minstens één ander op een avond was en iets hebt toegevoegd. Water telt ook.</p><p>Week is de laatste 7 dagen en Maand de laatste 30. De lijst van iedereen wordt elke 10 minuten bijgewerkt.</p></div>`,'Zo tellen we')},
-rwie:()=>{SV='ask';sheet(`${title('Wie ziet jou in de ranglijst?')}<div class="list">${[[2,'Iedereen','Iedereen in Borrl ziet je naam en aantallen'],[1,'Alleen vrienden','Alleen je vrienden zien je aantallen'],[0,'Niemand','Je doet niet mee']].map(([k,t,u])=>`<button data-a="rmee" data-v="${k}" aria-pressed="${k==Cloud.lb}"><span class="gr"><b>${t}</b><small>${u}</small></span>${k==Cloud.lb?`<span class="chev" style="color:var(--link)">${UI.ok}</span>`:''}</button>`).join('')}</div>`,'Wie ziet jou')},
+rwie:()=>zicht(),zicht,pers:v=>persoon(v),zv:v=>{const[k,n]=v.split(':');zetZ(k,+n)},zw:v=>zetZ('pw',Cloud.pw^+v),
 vdeel:()=>{const u=Cloud.me.user,url=location.origin+location.pathname+'#vriend-'+u,text='Voeg me toe op Borrl. Mijn gebruikersnaam is '+u+'.';navigator.share?navigator.share({title:'Borrl',text,url}).catch(()=>{}):kopie(text+' '+url,'Link gekopieerd')},
 vid:(v,b)=>actie(b,()=>vraagV({id:v})),vlink:(v,b)=>actie(b,async()=>{await vraagV({user:v});shut()}),mee:v=>{const n=Cloud.N[v];n&&!n.end?meedoen(n):toast('Deze avond is al afgelopen')},weg:()=>{PC=null;tab=vanaf;render(false);pg().scrollTop=vy},alleav:()=>{A.tab('stat');wk='avond';avn=12;render(false)},avmeer:()=>{avn+=12;render()},laatst:()=>actief()?A.tab('sam'):A.oud(kaartNu()),fkies:v=>avondFoto(v),fzien:v=>fotoZien(v),fweg3:(v,b)=>actie(b,async()=>{await Cloud.api('/photo/no',waar(v));await Promise.all([Cloud.samen(),Cloud.avonden()]);shut();render()}),pfkies:()=>kies(snij),pfweg:(v,b)=>actie(b,async()=>{await Cloud.doe('/photo/no',{});prof()}),snijok:(v,b)=>actie(b,snijKlaar),
 toonww:(v,b)=>{const i=$(v),o=i.type=='password';i.type=o?'text':'password';b.textContent=o?'Verberg':'Toon'},kfoto:()=>kies(async f=>{try{const c=await laadFoto(f,1600);if(!K)return;K.foto=c.toDataURL('image/jpeg',.88);K.soort='foto';kaart()}catch(e){toast(e.message)}}),mens:v=>mens(v),inv,opt,ww,wegacc,vriend,
@@ -573,6 +659,8 @@ $('app').addEventListener('input',e=>{const t=e.target,v=t.value;
   if(t.id=='gu')$('gm').textContent='';
   if(t.dataset.s){S[t.dataset.s]=t.checked;save()}
   else if(t.id=='an')AV.naam=v;
+  else if(t.id=='afn')AP.naam=v;
+  else if(t.id=='pln')PL.naam=v;
   else if(t.id=='ast'){const x=+new Date(v);if(x)AV.st=x}
   else if(t.dataset.e){const x=AV.v[t.dataset.e];if(v=='0')x.k=0;else{x.e=v;x.k=x.k||1}avondT()}
   else if(t.id=='vz'){vz=v;zet($('vr'),vrijen())}
@@ -586,6 +674,8 @@ $('app').addEventListener('toggle',e=>{if(e.target.id=='more'&&D)D.open=e.target
 $('app').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.id;
   if(f=='pf'){const n=$('pn').value.trim();if(n&&S.players.length<12){S.players.push(n);$('pn').value='';save();players();if(!G)render();$('pn').focus()}}
   if(f=='gf')return gateForm(e.target);
+  if(f=='zf'){const v=$('plz').value.trim(),q=PL;$('plz').blur();if(v)actie(e.target.querySelector('.btn'),async()=>{const c=q.m?.getCenter(),z=q.m?.getZoom()>8,L=z?await zoekPlek(v,c.lat,c.wrap().lng):await zoekPlek(v);if(PL!=q)return;q.res=L;plekT2()});return}
+  if(f=='af')return actie(e.target.querySelector('.btn'),pasOp);
   const b=e.target.querySelector('.btn');
   if(f=='cf'){const c=$('code').value.trim();if(c)actie(b,()=>zoek(c))}
   if(f=='ff'){const u=$('fu').value.trim();if(u)actie(b,async()=>{await vraagV({user:u});if($('fu')){$('fu').value='';$('fu').blur()}render()})}
@@ -593,12 +683,13 @@ $('app').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f=='xf')actie(b,async()=>{await Cloud.api('/delete',{key:await sleutel(Cloud.me.user,$('w2').value)});Cloud.schoon();shut();gate();toast('Je account is verwijderd')});
   if(f=='sf')actie(b,async()=>{const x=AV,t=x.plan&&$('ast')?+new Date($('ast').value):null,q={name:x.naam.trim()||(t?dn(day0(t),{weekday:'long'})+'avond':''),v:x.v,day:t?day0(t):today(),start:t};
     if(x.plan&&$('ast')&&!(t>Date.now()))throw new Error('Kies een tijd die nog moet komen');
-    if(x.code){await Cloud.doe('/night/edit',{code:x.code,name:q.name,v:q.v,...(t?{day:q.day,start:t}:{})});shut();render();return toast('Opgeslagen',0,0,1500)}
-    if(!t)await Cloud.nu();const{code}=await Cloud.doe('/night',q);tab='sam';ssam='avond';sseg='wie';if(t){shut();A.oud(code)}else render(false);inv(code)});
+    const zp=c=>x.pn?Cloud.api('/place',x.p?{code:c,lat:x.p[0],lon:x.p[1],naam:x.p[2]}:{code:c}).catch(e=>toast(e.message)):0;
+    if(x.code){await zp(x.code);await Cloud.doe('/night/edit',{code:x.code,name:q.name,v:q.v,...(t?{day:q.day,start:t}:{})});shut();render();return toast('Opgeslagen',0,0,1500)}
+    if(!t)await Cloud.nu();const{code}=await Cloud.api('/night',q);await zp(code);await Cloud.samen().catch(()=>{});tab='sam';ssam='avond';sseg='wie';if(t){shut();A.oud(code)}else render(false);inv(code)});
 });
 addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('sheet').hidden)A.shut();else if(G)closeGame()}});
 /* blad naar beneden vegen om te sluiten */
-{let y0=null,p;$('sheet').addEventListener('touchstart',e=>{p=$('sheet').firstElementChild;y0=p&&p.contains(e.target)&&p.scrollTop<=0&&!e.target.closest('input,textarea,.snij')?e.touches[0].clientY:null},{passive:true});
+{let y0=null,p;$('sheet').addEventListener('touchstart',e=>{p=$('sheet').firstElementChild;y0=p&&p.contains(e.target)&&p.scrollTop<=0&&!e.target.closest('input,textarea,.snij,.kaartv')?e.touches[0].clientY:null},{passive:true});
 $('sheet').addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>0){e.preventDefault();p.style.transform=`translateY(${d}px)`}else if(d<-4)y0=null},{passive:false});
 $('sheet').addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;if(d>90)A.shut();else{p.animate([{transform:`translateY(${Math.max(0,d)}px)`},{transform:'none'}],{duration:200,easing:'ease-out'});p.style.transform=''}})}
 

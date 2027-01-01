@@ -6,7 +6,7 @@ const MATEN = {
   'Speciaalbier': [['Tapglas', 250], ['Flesje', 330], ['Groot', 500], ['Fles', 750]],
   'Blikjes en mix': [['Klein blik', 250], ['Flesje', 275], ['Blik', 330], ['Groot', 500]],
   'Shotjes': [['Mini', 20], ['Shot', 35], ['Dubbel', 70]],
-  'Sterke drank': [['Enkel', 35], ['Ruim', 50], ['Dubbel', 70]],
+  'Sterke drank': [['Shotje', 35], ['Ruim', 50], ['Dubbel', 70]],
   'Wijn en bubbels': [['Klein', 100], ['Glas', 125], ['Groot', 175], ['Fles', 750]],
   'Cocktails en mixdrank': [['Klein', 120], ['Glas', 200], ['Longdrink', 250], ['Groot', 330]],
   'Alcoholvrij': [['Glas', 200], ['Glas', 250], ['Flesje of blik', 330], ['Groot', 500]]
@@ -139,7 +139,7 @@ jackc|Jack-cola|7|250|colag
 wodkajus|Wodka-jus|7|250|screw
 malibuc|Malibu-cola|5|250|colag
 passoaj|Passoã-jus|4|250|sunrise
-melk43|Licor 43 met melk|10|150|licor43
+melk43|Licor 43 met melk|10|150|mix
 mojito|Mojito|9|250
 espm|Espresso martini|17|120
 porn|Pornstar martini|14|150

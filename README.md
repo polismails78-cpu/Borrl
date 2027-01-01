@@ -35,3 +35,7 @@ Zet daarna de code op GitHub in een repository met de naam `Borrl` en kies bij S
 Verander het geheim `PEPPER` op Cloudflare nooit: dan werken alle wachtwoorden en herstelcodes niet meer.
 
 De bronnen en licenties van de foto's staan in `docs/fotos/bronnen.js`.
+
+## Kaart
+
+De kaart gebruikt MapLibre GL 5.24.2 (BSD-3, in `docs/lib/`) met kaartbeelden van OpenFreeMap. Plaatsen zoeken gaat vanuit de app naar Photon.

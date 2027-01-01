@@ -21,7 +21,7 @@ const aantal=d=>d.totaal+(d.totaal==1?' drankje':' drankjes');
 /* breed glas lager dan een smalle fles, zodat alles even groot oogt */
 const hf=r=>Math.min(1.05,Math.max(.55,Math.sqrt(.28/r)));
 /* elk drankje zo vaak als het gedronken is */
-function alles(T,max){const n=T.reduce((s,t)=>s+t.k,0),f=Math.min(1,max/n);return T.flatMap(t=>Array(Math.max(1,Math.round(t.k*f))).fill({b:t.b,r:t.b.width/t.b.height})).slice(0,max)}
+function alles(T,max){const n=T.reduce((s,t)=>s+(t.V?1:t.k),0),f=Math.min(1,max/n),r=t=>t.b.width/t.b.height;return T.flatMap(t=>t.V?Array.from({length:Math.ceil(t.ml/t.V-1e-6)},(_,i,k=Math.ceil(t.ml/t.V-1e-6))=>({b:t.b,r:r(t),v:i<k-1?1:Math.max(.1,t.ml/t.V-i),p:i==k-1?t.k:0,wijn:t.wijn})):Array(Math.max(1,Math.round(t.k*f))).fill({b:t.b,r:t.b.width/t.b.height})).slice(0,max)}
 /* vaste willekeur: dezelfde avond geeft steeds dezelfde kaart */
 function schud(l,z=7){l=[...l];for(let i=l.length-1;i>0;i--){z=(z*48271)%2147483647;const j=z%(i+1);[l[i],l[j]]=[l[j],l[i]]}return l}
 function kop(c,d,k,y,b,max,regels=2){
@@ -30,12 +30,20 @@ function kop(c,d,k,y,b,max,regels=2){
   if(d.namen?.length)for(const r of passend(c,'Met '+zin(d.namen),b,42,42,2,500).r){y+=56;c.fillText(r,M,y)}
   return y}
 function voet(c,d,k,y,W){c.fillStyle=k.ink;c.textAlign='left';letter(c,64,800);c.fillText(aantal(d),M,y);c.textAlign='right';letter(c,46,800);c.fillText('Borrl',W-M,y)}
-function zet(c,i,mx,y,h){const w=h*i.r;c.save();c.translate(mx,y-h*.006);c.scale(1,.1);const g=c.createRadialGradient(0,0,0,0,0,w*.56);g.addColorStop(0,'#00000059');g.addColorStop(.7,'#0000002e');g.addColorStop(1,'#00000000');c.fillStyle=g;c.beginPath();c.arc(0,0,w*.56,0,7);c.fill();c.restore();c.drawImage(i.b,mx-w/2,y-h,w,h)}
+function zet(c,i,mx,y,h){const w=h*i.r;c.save();c.translate(mx,y-h*.006);c.scale(1,.1);const g=c.createRadialGradient(0,0,0,0,0,w*.56);g.addColorStop(0,'#00000059');g.addColorStop(.7,'#0000002e');g.addColorStop(1,'#00000000');c.fillStyle=g;c.beginPath();c.arc(0,0,w*.56,0,7);c.fill();c.restore();
+  if(i.v==null)return c.drawImage(i.b,mx-w/2,y-h,w,h);
+  // een fles waar een deel uit gedronken is: alleen dat deel in kleur, met het aantal glaasjes erbij
+  c.save();c.globalAlpha=.5;c.drawImage(wit(i.b),mx-w/2,y-h,w,h);c.globalAlpha=.32;c.drawImage(i.b,mx-w/2,y-h,w,h);c.restore();c.save();c.beginPath();c.rect(mx-w/2,y-h*i.v,w,h*i.v+2);c.clip();c.drawImage(i.b,mx-w/2,y-h,w,h);c.restore();if(i.p)PIL.push([mx,y,h,i])}
+const WIT=new Map(),wit=b=>{let d=WIT.get(b);if(!d){d=document.createElement('canvas');d.width=b.width;d.height=b.height;const x=d.getContext('2d');x.drawImage(b,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,d.width,d.height);WIT.clear();WIT.set(b,d)}return d};
+let PIL=[];
+function pillen(c){for(const[mx,y,h,i]of PIL){const g=Math.min(64,Math.max(38,h*.13)),t=String(i.p);letter(c,g*.72,800);const tw=c.measureText(t).width,b=g*1.05+tw+g*.55,x=mx-b/2,z=y-h*.44-g*.55;c.save();c.shadowColor='#0005';c.shadowBlur=12;c.shadowOffsetY=3;c.fillStyle='#fff';c.beginPath();c.roundRect(x,z,b,g*1.1,g*.36);c.fill();c.restore();
+  c.save();c.translate(x+g*.26,z+g*.17);c.scale(g*.76/24,g*.76/24);c.fillStyle=i.wijn?'#e0a92e':'#c8641a';c.strokeStyle='#17171a';c.lineWidth=2.4;c.lineJoin='round';c.fill(new Path2D(i.wijn?'M7.6 8h8.8q0 5-4.4 5.800Q7.6 13 7.6 8z':'M6.8 11h10.4l-1 8.500H7.8z'));c.stroke(new Path2D(i.wijn?'M7 3h10q2 11-5 12-7-1-5-12zM12 15v6M8 21h8':'M5 4h14l-2 17H7z'));c.restore();
+  c.fillStyle='#17171a';c.textAlign='left';c.fillText(t,x+g*1.12,z+g*.81)}PIL=[]}
 /* groepsfoto: rijen achter elkaar, de hoogste achteraan */
 function groep(c,L,x,y,b,h){
   const dicht=.84,trap=.42;let H=Math.min(h/1.05,1050),R,tot;
   for(;H>40;H*=.97){const br=L.map(i=>hf(i.r)*i.r*H);tot=br.reduce((s,w)=>s+w*dicht,0);const mx=Math.max(...br);if(mx>b)continue;R=Math.max(1,Math.ceil(tot/(b-mx*(1-dicht))));if(1.05*H+(R-1)*trap*H<=h)break}
-  const S=[...schud(L)].sort((p,q)=>Math.round(hf(q.r)*8)-Math.round(hf(p.r)*8)),rijen=Array.from({length:R},()=>[]);
+  const S=[...schud(L)].sort((p,q)=>(p.v!=null)-(q.v!=null)||Math.round(hf(q.r)*8)-Math.round(hf(p.r)*8)),rijen=Array.from({length:R},()=>[]);
   let a=0,j=0;for(const i of S){const w=hf(i.r)*i.r*H*dicht;if(j<R-1&&a+w/2>tot/R*(j+1))j++;rijen[j].push(i);a+=w}
   rijen.forEach((r,n)=>{r=schud(r,n+11);const br=r.map(i=>hf(i.r)*i.r*H*dicht),t=br.reduce((s,w)=>s+w,0),v=y-(R-1-n)*trap*H,rek=R>1&&r.length>2?Math.min(1.12,(b-br[0]*.2)/t):1;let px=x+(b-t*rek)/2;r.forEach((i,q)=>{zet(c,i,px+br[q]*rek/2,v,hf(i.r)*H);px+=br[q]*rek})})}
 /* netjes naast elkaar in een raster */
@@ -64,5 +72,5 @@ const SOORT={
 const opslag=new Map(),haal=s=>{if(!opslag.has(s))opslag.set(s,plaatje(s).then(i=>{if(!i)opslag.delete(s);return i}));return opslag.get(s)};
 window.Kaart={KLEUR,hf,schud,async teken(d){
   const W=1080,H=d.maat=='story'?1920:1350,k=KLEUR[d.kleur],top=(await Promise.all(d.top.map(async t=>({...t,b:await haal(t.src)||await haal(t.alt)})))).filter(t=>t.b),fb=d.soort=='foto'&&d.foto?await plaatje(d.foto):null;
-  const v=document.createElement('canvas');v.width=W;v.height=H;const c=v.getContext('2d');c.imageSmoothingQuality='high';c.fillStyle=k.bg;c.fillRect(0,0,W,H);SOORT[d.soort](c,W,H,{...d,top,fb},k);return v}};
+  const v=document.createElement('canvas');v.width=W;v.height=H;const c=v.getContext('2d');c.imageSmoothingQuality='high';c.fillStyle=k.bg;c.fillRect(0,0,W,H);PIL=[];SOORT[d.soort](c,W,H,{...d,top,fb},k);pillen(c);return v}};
 }

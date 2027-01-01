@@ -1,13 +1,13 @@
 /* Laat de app meteen openen, ook zonder internet. De app komt uit de opslag; een nieuwe versie wordt op de
    achtergrond opgehaald en is er de volgende keer. V en FOTO worden ingevuld door versie.mjs. */
-const V = 'ead535a031', NAAM = 'borrl-app-' + V, FOTO = 'borrl-fotos-cfc8bbf60f';
+const V = '44d5c88a56', NAAM = 'borrl-app-' + V, FOTO = 'borrl-fotos-cfc8bbf60f';
 const BASIS = ['./', ...['start.js', 'fotos/bronnen.js', 'fotos/maten.js', 'assortiment.js', 'config.js', 'kaart.js', 'app.js'].map(f => f + '?v=' + V), 'qr.svg', 'app.webmanifest', 'icoon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('borrl-') && x != NAAM && x != FOTO).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method != 'GET' || u.origin != location.origin) return;
-  const foto = u.pathname.endsWith('.webp');
+  const foto = u.pathname.endsWith('.webp') || u.pathname.includes('/lib/'); // de kaart wordt bewaard zodra hij een keer gebruikt is
   e.respondWith((async () => {
     const c = await caches.open(foto ? FOTO : NAAM), r = await c.match(e.request.mode == 'navigate' ? './' : e.request);
     if (r) return r;

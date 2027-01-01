@@ -86,6 +86,22 @@ if (!process.env.API) { const fs = await import('node:fs'), w = {}; new Function
 // bekenden van een avond
 await R('/friend/no', { id: b.me.id }, a.tok); sa = await R('/state', undefined, a.tok); ok('bekende voorgesteld', sa.ken.some(y => y.id == b.me.id && y.van) && sa.ken.every(y => !('user' in y))); ok('vreemde niet op id', (await R('/friend', { id: c.me.id }, a.tok)).s == 404);
 ok('bekende toevoegen', (await R('/friend', { id: b.me.id }, a.tok)).vriend === false && !(await R('/state', undefined, a.tok)).ken.some(y => y.id == b.me.id)); await R('/friend/yes', { id: a.me.id }, b.tok);
+// hernoemen, plekken op de kaart, profielen en verwijderen (a en b zijn hier vrienden, c kent niemand)
+{
+  const gr = { lat: 52.35719, lon: 4.86412, naam: 'Park' }, g = await R('/night', { name: 'Kaart', day: dag }, a.tok), S = t => R('/state', undefined, t), K = t => R('/places', undefined, t), P = (id, t) => R('/person?id=' + id, undefined, t);
+  ok('plek alleen host', (await R('/place', { code: g.code, ...gr }, b.tok)).s == 403); ok('plek onzin', (await R('/place', { code: g.code, lat: 'x', lon: 1 }, a.tok)).s == 400); await R('/place', { code: g.code, ...gr }, a.tok);
+  ok('eigen plek', (await S(a.tok)).nights.find(y => y.code == g.code).p?.join() == '52.35719,4.86412,Park'); let o = (await S(b.tok)).open.find(y => y.code == g.code); ok('plek standaard verborgen', o && !o.p && !(await K(b.tok)).V.some(y => y.id == g.code));
+  await R('/visible', { kz: 1 }, a.tok); o = (await S(b.tok)).open.find(y => y.code == g.code); ok('vriend ziet plek', o.p?.[2] == 'Park' && (await K(b.tok)).V.find(y => y.id == g.code)?.live === true); let kc = await K(c.tok); ok('vreemde niet', !kc.V.length && !kc.A.some(y => y.h.id == a.me.id));
+  await R('/visible', { kz: 2 }, a.tok); ok('live niet openbaar', !(await K(c.tok)).A.some(y => y.h.id == a.me.id)); await R('/night/join', { code: g.code }, b.tok); await R('/night/end', { code: g.code }, a.tok);
+  const pu = (await K(c.tok)).A.find(y => y.h.id == a.me.id); ok('openbaar afgerond', pu && pu.p.join() == '52.36,4.86,' && !JSON.stringify(pu).includes(g.code) && !('f' in pu.h), JSON.stringify(pu));
+  ok('naam na afloop', (await R('/night/edit', { code: g.code, name: 'Nieuw' }, a.tok)).s == 200 && (await S(b.tok)).nights.find(y => y.code == g.code).name == 'Nieuw'); ok('naam alleen host', (await R('/night/edit', { code: g.code, name: 'Nee' }, b.tok)).s == 403);
+  await R('/visible', { kz: 0, lb: 0, pz: 0 }, a.tok); ok('profiel vreemde', (await P(a.me.id, c.tok)).s == 404); let v = await P(a.me.id, b.tok); ok('profiel vriend zonder cijfers', v.vriend && v.user == A && !v.mag && !Object.keys(v.C).length && v.samen > 0, JSON.stringify(v));
+  await R('/visible', { pz: 1, pw: 10 }, a.tok); v = await P(a.me.id, b.tok); ok('gekozen cijfers', v.mag && 'av' in v.C && v.C.vr == 1 && !('dr' in v.C) && !('top' in v.C), JSON.stringify(v)); ok('vreemde nog niet', (await P(a.me.id, c.tok)).s == 404);
+  await R('/visible', { pz: 2, pw: 15 }, a.tok); v = await P(a.me.id, c.tok); ok('openbaar profiel', v.mag && 'dr' in v.C && v.user === null && v.f === null && v.sinds === null, JSON.stringify(v)); await R('/visible', { pz: 0 }, a.tok);
+  await R('/place', { dag, lat: 51, lon: 4 }, c.tok); ok('eigen dag', (await R('/nights', undefined, c.tok)).L[dag]?.join() == '51,4,'); await R('/visible', { kz: 2 }, c.tok); ok('eigen dag op kaart, vandaag nog niet openbaar', !(await K(a.tok)).A.some(y => y.h.id == c.me.id)); await R('/place', { dag: dag - 3 * 864e5, lat: 51.123, lon: 4 }, c.tok); ok('eigen dag openbaar', (await K(a.tok)).A.find(y => y.h.id == c.me.id)?.p[0] == 51.12); await R('/place', { dag: dag - 3 * 864e5 }, c.tok); await R('/visible', { kz: 0 }, c.tok);
+  await R('/place', { dag }, c.tok); ok('plek weg', !Object.keys((await R('/nights', undefined, c.tok)).L).length);
+  ok('verwijderen alleen host', (await R('/night/delete', { code: g.code }, b.tok)).s == 403); await R('/night/delete', { code: g.code }, a.tok); ok('avond weg', !(await S(b.tok)).nights.some(y => y.code == g.code) && (await R('/night/see', { code: g.code }, a.tok)).s == 404);
+}
 // weigeren
 await R('/friend', { user: A }, c.tok); await R('/friend/no', { id: c.me.id }, a.tok); await R('/friend/no', { id: a.me.id }, c.tok); await R('/friend', { user: A }, c.tok);
 ok('geweigerd blijft geweigerd', !(await R('/state', undefined, a.tok)).F.van.length && (await R('/state', undefined, c.tok)).F.naar.length == 1);
